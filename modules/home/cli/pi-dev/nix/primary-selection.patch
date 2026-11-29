@@ -445,7 +445,7 @@ diff --git a/packages/tui/src/tui-alt-screen.ts b/packages/tui/src/tui-alt-scree
 diff --git a/packages/tui/test/tui-alt-screen.test.ts b/packages/tui/test/tui-alt-screen.test.ts
 --- a/packages/tui/test/tui-alt-screen.test.ts
 +++ b/packages/tui/test/tui-alt-screen.test.ts
-@@ -418,6 +418,36 @@
+@@ -485,6 +485,36 @@
  		}
  	});
  
@@ -479,6 +479,6 @@ diff --git a/packages/tui/test/tui-alt-screen.test.ts b/packages/tui/test/tui-al
 +		}
 +	});
 +
- 	it("invokes the right-click paste handler only on Windows outside VS Code", () => {
+ 	it("invokes the right-click paste handler only on Windows outside terminals that paste on right-click", () => {
  		const platformDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
  		const termProgram = process.env.TERM_PROGRAM;
