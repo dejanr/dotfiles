@@ -88,15 +88,16 @@ Pi's core packages remain external to the bundle and are supplied by Pi at load 
 Use `/topic <title>` to override it for this Pi conversation, or `/topic --reset`
 to clear the override. Tmux's `prefix f` records the original worktree title
 and starting commit in the new worktree's Git metadata, so fresh Pi sessions
-in that directory pick them up. If no topic or session name is set, the footer
-omits the topic and tmux keeps its normal window label.
+in that directory pick them up. The topic appears in the tmux window tab only.
+If no topic or session name is set, tmux keeps its normal window label.
 
 Run `/diff` in Pi or press `Ctrl+S` then `r` in tmux to open a live Hunk review.
-Both review the Git worktree against its recorded base, or against `HEAD` if no
-base is recorded. Outside tmux, `/diff` shows the equivalent shell command.
+Review tabs appear on the right of the tmux status bar as `diff - <checkout>`.
+Both commands review the Git worktree against its recorded base, or against
+`HEAD` if no base is recorded. Outside tmux, `/diff` shows the equivalent shell command.
 In tmux, `Ctrl+S` then `z` reloads the config, and `Ctrl+S` then `Z` toggles pane zoom.
 
-Pi's footer shows the folder, Git branch, direnv status, diff counts, and topic,
+Pi's footer shows the folder, Git branch, direnv status, and diff counts,
 with model and usage on the right when space allows. `+12 −4 ?2` means 12 tracked
 lines added, 4 removed, and 2 untracked files. Counts are color-coded, padded
 for up to four digits, and refresh after editing tools and every five seconds.

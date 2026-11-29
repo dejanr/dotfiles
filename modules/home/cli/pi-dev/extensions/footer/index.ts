@@ -4,7 +4,6 @@ import type { AssistantMessage } from "@earendil-works/pi-ai/compat";
 import type { ExtensionAPI, SessionMessageEntry, Theme } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
-const topicStatus = "session-topic";
 const diffStatus = "session-topic-diff";
 const direnvStatus = "direnv";
 const usageStatus = "@hk_net/pi-usage-bars";
@@ -36,8 +35,6 @@ export default function (pi: ExtensionAPI) {
 					const separator = theme.fg("dim", " │ ");
 					const join = (...parts: string[]) => parts.filter(Boolean).join(separator);
 					const statuses = footerData.getExtensionStatuses();
-					const title = statuses.get(topicStatus) ?? "";
-					const topic = title ? theme.bold(theme.fg("accent", title)) : "";
 					const diff = formatDiff(statuses.get(diffStatus) ?? "", theme);
 					const direnv = statuses.get(direnvStatus)?.trim() ?? "";
 					const gitBranch = footerData.getGitBranch();
@@ -46,22 +43,17 @@ export default function (pi: ExtensionAPI) {
 					const home = process.env.HOME;
 					const shortCwd = home && (cwd === home || cwd.startsWith(`${home}/`)) ? `~${cwd.slice(home.length)}` : cwd;
 					const path = theme.fg("muted", shortCwd);
-					const left = join(path, branch, direnv, diff, topic);
+					const left = join(path, branch, direnv, diff);
 					const leftWidth = visibleWidth(left);
 					if (leftWidth > width) {
 						const abbreviated = `…/${basename(cwd)}`;
 						const compactPath = visibleWidth(abbreviated) < visibleWidth(path) ? theme.fg("muted", abbreviated) : path;
-						const gap = visibleWidth(separator);
-						const topicReserve = Math.min(visibleWidth(topic), 16, Math.max(0, Math.floor((width - gap) / 2)));
-						const prefixWidth = width - (topicReserve ? gap + topicReserve : 0);
-						const prefix = [
-							join(path, branch, direnv, diff),
+						const compact = [
 							join(compactPath, branch, direnv, diff),
 							join(compactPath, branch, diff),
 							join(compactPath, diff),
-						].find((candidate) => visibleWidth(candidate) <= prefixWidth) ?? truncateToWidth(compactPath, prefixWidth, "…");
-						const topicWidth = Math.max(0, width - visibleWidth(prefix) - (prefix ? gap : 0));
-						return [join(prefix, truncateToWidth(topic, topicWidth, "…"))];
+						].find((candidate) => visibleWidth(candidate) <= width);
+						return [compact ?? truncateToWidth(compactPath, width, "…")];
 					}
 
 					const messages = ctx.sessionManager
@@ -107,7 +99,7 @@ export default function (pi: ExtensionAPI) {
 					const model = join(contextDisplay, theme.fg("toolTitle", modelId));
 					const usage = statuses.get(usageStatus) ?? "";
 					const otherStatuses = [...statuses]
-						.filter(([key, value]) => key !== topicStatus && key !== diffStatus && key !== direnvStatus && key !== usageStatus && value.trim())
+						.filter(([key, value]) => key !== diffStatus && key !== direnvStatus && key !== usageStatus && value.trim())
 						.map(([, value]) => value);
 					const right = [join(...otherStatuses, model, usage), join(model, usage), usage, model]
 						.find((candidate) => candidate && leftWidth + 2 + visibleWidth(candidate) <= width);

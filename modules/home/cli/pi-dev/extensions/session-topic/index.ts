@@ -90,10 +90,8 @@ export default function sessionTopic(pi: ExtensionAPI) {
       return name ? { title: name, source: "session name" } : undefined;
     }
 
-    async function updateTopic() {
-      const title = topic()?.title;
-      ctx.ui.setStatus(entryType, title);
-      await setTmuxTopic(title);
+    function updateTopic() {
+      return setTmuxTopic(topic()?.title);
     }
 
     await updateTopic();
@@ -134,7 +132,6 @@ export default function sessionTopic(pi: ExtensionAPI) {
       },
       async stop() {
         await refresh?.stop();
-        ctx.ui.setStatus(entryType, undefined);
         ctx.ui.setStatus(diffStatus, undefined);
         await setTmuxTopic();
       },

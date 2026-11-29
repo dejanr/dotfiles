@@ -5,6 +5,10 @@
 }:
 let
   windowLabel = "#{?#{!=:#{@pi_topic},},pi - #{qh:@pi_topic},#W}";
+  isReviewWindow = "#{==:#{window_name},diff}";
+  reviewTab =
+    style:
+    "#{?${isReviewWindow},#[range=window|#{window_index} ${style}] diff#{?pane_current_path, - #{b;qh:pane_current_path},} #[norange default],}";
 in
 ''
   # Timing
@@ -153,13 +157,13 @@ in
   set -g status-left-style NONE
   set -g status-right-style NONE
   set -g status-left "#[fg=#${colors.base00},bg=#${colors.base0D},bold] #h / #S "
-  set -g status-right ""
+  set -g status-right '#{W:${reviewTab "fg=#${colors.base04}"},${reviewTab "fg=#${colors.base05} bg=#${colors.base04} bold"}}'
   setw -g window-status-activity-style "underscore,fg=#${colors.base04},bg=#${colors.base00}"
   setw -g window-status-separator ""
   setw -g window-status-style "NONE,fg=#${colors.base04},bg=#${colors.base00}"
   setw -g window-status-current-style "none"
-  setw -g window-status-format "#[default] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}]● #[default],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}]● #[default],}}#I | ${windowLabel} #F "
-  setw -g window-status-current-format "#[fg=#${colors.base05},bg=#${colors.base04},bold] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],}}#I | ${windowLabel} #F "
+  setw -g window-status-format "#{?${isReviewWindow},,#[default] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}]● #[default],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}]● #[default],}}#I | ${windowLabel} #F }"
+  setw -g window-status-current-format "#{?${isReviewWindow},,#[fg=#${colors.base05} bg=#${colors.base04} bold] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],}}#I | ${windowLabel} #F }"
 
   set-hook -g client-focus-in 'set-window-option @pi_unread 0'
   set-hook -g after-select-window 'set-window-option @pi_unread 0'
