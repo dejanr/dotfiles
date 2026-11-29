@@ -144,6 +144,15 @@ importers:
         specifier: 1.7.0
         version: 1.7.0
 
+  session-topic:
+    dependencies:
+      '@earendil-works/pi-coding-agent':
+        specifier: 1.7.0
+        version: 1.7.0(@smithy/signature-v4@5.7.3)(google-auth-library@10.6.2)(ws@8.23.1)(zod@4.4.3)
+      typebox:
+        specifier: '*'
+        version: 1.1.31
+
   tenstorrent:
     dependencies:
       '@earendil-works/pi-ai':

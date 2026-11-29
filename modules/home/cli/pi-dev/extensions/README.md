@@ -82,6 +82,28 @@ providers with `/login`, then run `/usage`. To update the package, change its
 version, source revision, and hash in `../nix/extensions/usage-bars.nix`, then rebuild.
 Pi's core packages remain external to the bundle and are supplied by Pi at load time.
 
+## Session Topic
+
+`/topic` shows the current task, its source, the checkout path, and the branch.
+Use `/topic <title>` to override it for this Pi conversation, or `/topic --reset`
+to restore the default. Tmux's `prefix f` records the original worktree title
+and starting commit in the new worktree's Git metadata, so fresh Pi sessions
+in that directory pick them up. When the active pane is running Pi, the tmux
+window label shows `number | pi - topic`.
+
+`/diff` or `Ctrl+Alt+D` opens a live Hunk review in a tmux window, or shows the
+shell command outside tmux. The review uses the recorded base if available and
+shows uncommitted changes otherwise.
+
+Pi's footer shows the folder, Git branch, direnv status, diff counts, and topic,
+with model and usage on the right when space allows. `+12 −4 ?2` means 12 tracked
+lines added, 4 removed, and 2 untracked files. Counts are color-coded, padded
+for up to four digits, and refresh after editing tools and every five seconds.
+
+Start Pi with `pi --tools +set_topic` to let the agent set a session topic.
+This tool is off by default. The footer status and Hunk review are not sent
+to the model.
+
 ## Testing Extensions
 
 - **Typecheck:** `pnpm run typecheck`

@@ -37,6 +37,18 @@ open_tmux_window() {
   fi
 }
 
+record_pi_topic() {
+  local git_dir base topic_file
+  git_dir="$(git -C "$target_dir" rev-parse --absolute-git-dir)" || return 1
+  base="$(git -C "$target_dir" rev-parse --verify HEAD)" || return 1
+  topic_file="$(mktemp "$git_dir/pi-session-topic.XXXXXX")" || return 1
+  if ! printf '%s\n%s\n' "$base" "$description" > "$topic_file" ||
+    ! mv -f -- "$topic_file" "$git_dir/pi-session-topic"; then
+    rm -f -- "$topic_file"
+    return 1
+  fi
+}
+
 worktree_for_branch() {
   branch_ref="branch refs/heads/$branch"
   worktree_path=""
@@ -142,5 +154,7 @@ else
   fi
 fi
 
+topic_note=""
+record_pi_topic || topic_note=" (could not save Pi topic metadata)"
 open_tmux_window
-message "Created $branch at $target_dir"
+message "Created $branch at $target_dir$topic_note"

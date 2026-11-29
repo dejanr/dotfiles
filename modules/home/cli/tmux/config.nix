@@ -3,6 +3,9 @@
   tmuxNewWorktree,
   tmuxOpenNvimLink,
 }:
+let
+  windowLabel = "#{?#{!=:#{@pi_topic},},pi - #{qh:@pi_topic},#W}";
+in
 ''
   # Timing
   set -sg repeat-time 600
@@ -154,8 +157,8 @@
   setw -g window-status-separator ""
   setw -g window-status-style "NONE,fg=#${colors.base04},bg=#${colors.base00}"
   setw -g window-status-current-style "none"
-  setw -g window-status-format "#[default] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}]● #[default],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}]● #[default],}}#I | #W #F "
-  setw -g window-status-current-format "#[fg=#${colors.base05},bg=#${colors.base04},bold] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],}}#I | #W #F "
+  setw -g window-status-format "#[default] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}]● #[default],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}]● #[default],}}#I | ${windowLabel} #F "
+  setw -g window-status-current-format "#[fg=#${colors.base05},bg=#${colors.base04},bold] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],}}#I | ${windowLabel} #F "
 
   set-hook -g client-focus-in 'set-window-option @pi_unread 0'
   set-hook -g after-select-window 'set-window-option @pi_unread 0'
