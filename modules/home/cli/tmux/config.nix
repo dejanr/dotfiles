@@ -46,8 +46,9 @@ in
   # Pane base index (windows use baseIndex from HM)
   set -g pane-base-index 1
 
-  # Reload config
-  bind r source-file ~/.config/tmux/tmux.conf \; display "Reloaded tmux.conf"
+  unbind -q C-r
+  bind -N "Reload tmux config" z source-file ~/.config/tmux/tmux.conf \; display "Reloaded tmux.conf"
+  bind -N "Zoom pane" Z resize-pane -Z
 
   # Splitting (preserve path)
   bind v split-window -h -p 30 -c "#{pane_current_path}"

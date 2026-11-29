@@ -67,6 +67,7 @@ export default function sessionTopic(pi: ExtensionAPI) {
   const paneId = process.env.TMUX_PANE;
   const pane = process.env.TMUX && paneId && /^%\d+$/.test(paneId) ? paneId : undefined;
   let session: Awaited<ReturnType<typeof startSession>> | undefined;
+  let topicToolRegistered = false;
 
   async function setTmuxTopic(title?: string) {
     if (!pane) return;
@@ -81,20 +82,16 @@ export default function sessionTopic(pi: ExtensionAPI) {
     let branch = checkout ? await git.branch(checkout.path).catch(() => "") : "";
     let stats = "";
     let override = sessionOverride(ctx);
-    let displayedTitle: string | undefined;
 
     function topic() {
       if (override) return { title: override, source: "session override" };
       if (checkout?.defaultTopic) return { title: checkout.defaultTopic, source: "worktree default" };
       const name = oneLine(ctx.sessionManager.getSessionName() ?? "");
-      if (name) return { title: name, source: "session name" };
-      return { title: checkout?.name ? oneLine(checkout.name) : "No topic", source: "fallback" };
+      return name ? { title: name, source: "session name" } : undefined;
     }
 
     async function updateTopic() {
-      const { title } = topic();
-      if (title === displayedTitle) return;
-      displayedTitle = title;
+      const title = topic()?.title;
       ctx.ui.setStatus(entryType, title);
       await setTmuxTopic(title);
     }
@@ -117,9 +114,9 @@ export default function sessionTopic(pi: ExtensionAPI) {
       updateTopic,
       schedule: () => refresh?.schedule(),
       describe() {
-        const { title, source } = topic();
+        const currentTopic = topic();
         return [
-          `Topic: ${title} (${source})`,
+          currentTopic ? `Topic: ${currentTopic.title} (${currentTopic.source})` : "No topic set.",
           `Folder: ${oneLine(checkout?.path ?? ctx.cwd)}`,
           branch ? `Branch: ${oneLine(branch)}` : "",
           checkout ? `Diff: ${checkout.base ? `since ${checkout.base.slice(0, 12)}` : "uncommitted changes"}${stats ? ` (${stats})` : ""}` : "",
@@ -165,8 +162,9 @@ export default function sessionTopic(pi: ExtensionAPI) {
       const hunk = await pi.exec("hunk", ["--version"], options).catch(() => undefined);
       if (hunk?.code !== 0) throw new Error("Hunk is not available on PATH.");
       const pathEnv = process.env.PATH ? ["-e", `PATH=${process.env.PATH}`.replace(/;$/, "\\;")] : [];
+      const tmuxCwd = checkout.path.replaceAll("#", "##").replace(/;$/, "\\;");
       const result = await pi.exec("tmux", [
-        "new-window", "-t", `${target}:`, "-c", "#{client_cwd}", "-n", "diff", ...pathEnv,
+        "new-window", "-t", `${target}:`, "-c", tmuxCwd, "-n", "diff", ...pathEnv,
         "--", "hunk", ...args,
       ], options);
       if (result.code !== 0) throw new Error(result.stderr.trim() || "Could not open the Hunk window.");
@@ -176,7 +174,27 @@ export default function sessionTopic(pi: ExtensionAPI) {
   }
 
   pi.on("session_start", async (_event, ctx) => {
-    if (ctx.mode === "tui") session = await startSession(ctx);
+    if (ctx.mode !== "tui") return;
+    session = await startSession(ctx);
+    if (topicToolRegistered) return;
+    pi.registerTool({
+      name: "set_topic",
+      label: "Set Topic",
+      description: "Set a short title for the current Pi session.",
+      promptGuidelines: ["Use set_topic when the user starts a new task or asks to rename the topic. Keep the current title for follow-ups."],
+      parameters: Type.Object({
+        title: Type.String({ minLength: 1, maxLength: 100, description: "Short title without the issue reference." }),
+        issue: Type.Optional(Type.String({ maxLength: 32, description: "Issue reference, if known." })),
+      }),
+      async execute(_toolCallId, params) {
+        if (!session) throw new Error("No active interactive Pi session.");
+        const title = oneLine(params.title);
+        if (!title) throw new Error("A non-empty topic title is required.");
+        await session.setTopic([oneLine(params.issue ?? ""), title].filter(Boolean).join(" · "));
+        return { content: [{ type: "text", text: "Topic set." }], details: undefined };
+      },
+    });
+    topicToolRegistered = true;
   });
   pi.on("session_tree", () => session?.restoreTopic());
   pi.on("session_info_changed", () => session?.updateTopic());
@@ -191,7 +209,7 @@ export default function sessionTopic(pi: ExtensionAPI) {
   });
 
   pi.registerCommand("topic", {
-    description: "Show the topic, set a title, or use --reset to inherit the worktree topic",
+    description: "Show the topic, set a title, or use --reset to clear the override",
     handler: async (args, ctx) => {
       if (!session) return;
       const title = oneLine(args);
@@ -203,27 +221,5 @@ export default function sessionTopic(pi: ExtensionAPI) {
   pi.registerCommand("diff", {
     description: "Open the live Hunk review for this checkout",
     handler: (_args, ctx) => openDiff(ctx),
-  });
-  pi.registerShortcut("ctrl+alt+d", {
-    description: "Open the live Hunk review for this checkout",
-    handler: openDiff,
-  });
-
-  pi.registerTool({
-    name: "set_topic",
-    label: "Set Topic",
-    description: "Set the session's topic when the user starts a new issue or feature, not for references, side questions, or progress updates.",
-    defaultActive: false,
-    parameters: Type.Object({
-      title: Type.String({ minLength: 1, maxLength: 100, description: "Short title without the issue reference." }),
-      issue: Type.Optional(Type.String({ maxLength: 32, description: "Issue reference, if known." })),
-    }),
-    async execute(_toolCallId, params) {
-      if (!session) throw new Error("set_topic requires an interactive Pi session.");
-      const title = oneLine(params.title);
-      if (!title) throw new Error("A non-empty topic title is required.");
-      await session.setTopic([oneLine(params.issue ?? ""), title].filter(Boolean).join(" · "));
-      return { content: [{ type: "text", text: "Topic set." }], details: undefined };
-    },
   });
 }

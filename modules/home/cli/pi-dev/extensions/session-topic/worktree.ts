@@ -1,11 +1,10 @@
 import { readFile, realpath } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 export interface Checkout {
   path: string;
-  name: string;
   defaultTopic: string | undefined;
   base: string | undefined;
 }
@@ -39,7 +38,6 @@ export function worktrees(exec: ExtensionAPI["exec"]) {
     if (!root) return undefined;
 
     const path = await realpath(root);
-    const name = basename(path);
     const gitDir = await read(path, "rev-parse", "--absolute-git-dir");
     if (!gitDir) return undefined;
 
@@ -47,7 +45,7 @@ export function worktrees(exec: ExtensionAPI["exec"]) {
     const base = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(recordedBase)
       ? await read(path, "rev-parse", "--verify", "--quiet", `${recordedBase}^{commit}`)
       : "";
-    return { path, name, defaultTopic: oneLine(title.join(" ")) || undefined, base: base || undefined };
+    return { path, defaultTopic: oneLine(title.join(" ")) || undefined, base: base || undefined };
   }
 
   async function branch(path: string) {

@@ -2,12 +2,38 @@
   config,
   inputs,
   lib,
+  pkgs,
   ...
 }:
 
 let
   cfg = config.modules.home.cli.hunk;
   colors = config.lib.stylix.colors;
+  worktreeReview = pkgs.writeShellApplication {
+    name = "hunk-worktree-review";
+    runtimeInputs = [
+      pkgs.git
+      config.programs.hunk.package
+    ];
+    text = ''
+      if ! root=$(git rev-parse --show-toplevel 2>/dev/null); then
+        exec hunk diff --watch
+      fi
+
+      cd -- "$root"
+      git_dir=$(git rev-parse --absolute-git-dir)
+      base=HEAD
+      if [[ -r $git_dir/pi-session-topic ]]; then
+        IFS= read -r recorded_base < "$git_dir/pi-session-topic" || true
+        if [[ $recorded_base =~ ^([[:xdigit:]]{40}|[[:xdigit:]]{64})$ ]] &&
+          verified_base=$(git rev-parse --verify --quiet "$recorded_base^{commit}"); then
+          base=$verified_base
+        fi
+      fi
+
+      exec hunk diff --watch --no-exclude-untracked "$base"
+    '';
+  };
   tint =
     percent: color:
     "#"
@@ -36,6 +62,12 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    programs.tmux.extraConfig = lib.mkIf config.programs.tmux.enable (
+      lib.mkAfter ''
+        bind -N "Review changes in Hunk" r new-window -c "#{pane_current_path}" -n diff -- ${lib.getExe worktreeReview}
+      ''
+    );
+
     programs.hunk = {
       enable = true;
       settings = {
