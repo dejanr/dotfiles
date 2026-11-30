@@ -17,11 +17,14 @@ buildNpmPackage {
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-+8QrVEDj9nhDkM5hOyPjiLuGZvXqSVdkAL5Juts4afY=";
+  npmDepsHash = "sha256-Z8U3yPjp1Fo4zIB2DGnwvcpdnE/aIXwzi1radBFr3lY=";
   npmFlags = [ "--ignore-scripts" ];
   dontNpmBuild = true;
 
-  patches = [ ./pinned-cli-skill.patch ];
+  patches = [
+    ./pinned-cli-skill.patch
+    ./pi-typebox-peer.patch
+  ];
 
   meta = {
     description = "Inspect Figma design data from the CLI and Pi";
