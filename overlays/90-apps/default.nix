@@ -82,6 +82,18 @@ in
     patches = (old.patches or [ ]) ++ [ ./tmux/mouse-hyperlink-hover.patch ];
   });
 
+  tuicr =
+    if super.lib.versionOlder super.tuicr.version "0.29.0" then
+      super.tuicr.overrideAttrs (old: {
+        buildInputs = (old.buildInputs or [ ]) ++ [
+          super.libgit2
+          super.oniguruma
+        ];
+        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ super.pkg-config ];
+      })
+    else
+      super.tuicr;
+
   pragmatapro = super.callPackage ./pragmatapro/default.nix { };
 
   scream-receivers = super.callPackage ./scream-receivers {

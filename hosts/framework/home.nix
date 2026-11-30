@@ -130,6 +130,7 @@ in
     home.cli.direnv.enable = true;
     home.cli.git.enable = true;
     home.cli.hunk.enable = true;
+    home.cli.tuicr.enable = true;
     home.cli.jira.enable = true;
     home.cli.dev.enable = true;
     home.cli.nixvim.enable = true;

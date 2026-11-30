@@ -34,25 +34,7 @@ let
       exec hunk diff --watch --no-exclude-untracked "$base"
     '';
   };
-  tint =
-    percent: color:
-    "#"
-    +
-      lib.concatMapStrings
-        (
-          offset:
-          let
-            background = lib.fromHexString (builtins.substring offset 2 colors.base00);
-            foreground = lib.fromHexString (builtins.substring offset 2 color);
-            channel = builtins.div (background * (100 - percent) + foreground * percent + 50) 100;
-          in
-          lib.toLower (lib.fixedWidthString 2 "0" (lib.toHexString channel))
-        )
-        [
-          0
-          2
-          4
-        ];
+  tint = (import ../../../utils/colors.nix { inherit lib; }).tint colors.base00;
 in
 {
   imports = [ inputs.hunk.homeManagerModules.default ];
