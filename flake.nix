@@ -106,7 +106,7 @@
     };
 
     rex = {
-      url = "tarball+https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
+      url = "tarball+https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

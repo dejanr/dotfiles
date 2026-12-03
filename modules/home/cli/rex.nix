@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  osConfig,
   ...
 }:
 
@@ -15,6 +16,12 @@ in
 
   config = lib.mkIf cfg.enable {
     programs.rex.sshGuard = lib.mkDefault config.programs.ssh.enable;
-    services.rex.enable = true;
+    services.rex = {
+      enable = true;
+      tailscale = {
+        enable = true;
+        hostname = "rex-${osConfig.networking.hostName}";
+      };
+    };
   };
 }
