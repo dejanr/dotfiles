@@ -10,7 +10,8 @@ These are global guidelines that you MUST always adhere to.
 
 ## Git Worktrees
 
-- Name ticket worktree directories `<repo>-<ticket>-<short-kebab-case-description>`, e.g. `ctf-CTF-10020-renderer-technology-stack`.
+- Create worktrees under `${WORKTREES_DIR:-$HOME/worktrees}/<project>/<ticket>-<short-description>` using lowercase kebab-case, e.g. `~/worktrees/ctf/ctf-10020-renderer-technology-stack`. Derive the project from the main checkout (`git worktree list --porcelain`), not the current linked worktree. Reuse existing checkouts wherever Git lists them.
+- Epic ledger: use the `epic-ledger` skill on worktree session start before implementation, when creating or changing a stack, and when recording shared findings or decisions.
 
 ## Code Style
 

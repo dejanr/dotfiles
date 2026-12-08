@@ -44,7 +44,10 @@ test("linked checkouts inherit their topic and use their recorded Git base", asy
     await git(repo, "commit", "-qm", "parent");
     const base = await git(repo, "rev-parse", "HEAD");
     const helperEnv = { ...env, WORKTREES_DIR: join(sandbox, "worktrees") };
-    await exec("bash", [createWorktree, "Checkout fix", repo], { env: helperEnv });
+    const externalCheckout = join(sandbox, "elsewhere", "parent-checkout");
+    await git(repo, "switch", "-q", "main");
+    await git(repo, "worktree", "add", externalCheckout, "parent");
+    await exec("bash", [createWorktree, "Checkout fix", externalCheckout], { env: helperEnv });
     await writeFile(join(checkoutRoot, "tracked.txt"), "new\n");
     await git(checkoutRoot, "commit", "-qam", "child");
     await writeFile(join(checkoutRoot, "untracked.txt"), "only counted as a file\n");

@@ -102,12 +102,16 @@ fi
 mkdir -p "$worktrees_dir"
 worktrees_dir="$(cd "$worktrees_dir" && pwd -P)"
 
-if project="$(project_from_base "$projects_dir" "$repo_root")"; then
+IFS= read -r main_worktree < <(git -C "$repo_root" worktree list --porcelain) || fail "Cannot discover main worktree"
+main_worktree="${main_worktree#worktree }"
+main_worktree="$(cd "$main_worktree" && pwd -P)"
+
+if project="$(project_from_base "$projects_dir" "$main_worktree")"; then
   :
-elif project="$(project_from_base "$worktrees_dir" "$repo_root")"; then
+elif project="$(project_from_base "$worktrees_dir" "$main_worktree")"; then
   :
 else
-  project="$(basename "$repo_root")"
+  project="$(basename "$main_worktree")"
 fi
 
 slug="$(slugify "$description")"
