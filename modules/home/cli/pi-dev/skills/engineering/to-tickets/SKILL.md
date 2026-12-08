@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Read the configured issue tracker and triage labels. If missing, tell the user to run `/setup-project-skills`.
 
 ## Process
 
@@ -57,10 +57,10 @@ Iterate until the user approves the breakdown.
 
 ### 5. Publish the tickets to the configured tracker
 
-Publish the approved tickets using `docs/agents/issue-tracker.md` for routing, storage and write approvals. For hybrid trackers, resolve the destination before publishing:
+Publish the approved tickets using the configured `issue-tracker.md` for routing, storage and write approvals. For hybrid trackers, resolve the destination before publishing:
 
 - **Local files** → write one file per ticket in the configured local issues directory, numbered in dependency order (blockers first). Use `.scratch/<feature-slug>/issues/<NN>-<slug>.md` only for the standard local Markdown tracker. Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
-- **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking / sub-issue relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.
+- **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking / sub-issue relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. Apply the `ready-for-agent` label only where the configured triage vocabulary applies.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 

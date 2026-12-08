@@ -9,6 +9,8 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
+Read the configured `domain.md` first. Its context layout and ADR locations take precedence over the defaults below.
+
 Most repos have a single context:
 
 ```
@@ -37,7 +39,7 @@ If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The ma
 │       └── docs/adr/
 ```
 
-Create files lazily: only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+Create context files lazily when the first term is resolved. Use the configured layout and ADR location; create the default `docs/adr/` only if no location is configured or established.
 
 ## During the session
 

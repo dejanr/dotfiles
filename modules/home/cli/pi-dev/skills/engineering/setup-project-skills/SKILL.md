@@ -25,7 +25,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
 - `CONTEXT.md` and `CONTEXT-MAP.md` at the repo root
 - `docs/adr/` and any `src/*/docs/adr/` directories
-- `docs/agents/`: does this skill's prior output already exist?
+- Resolve `<git-common-dir>` with `git rev-parse --path-format=absolute --git-common-dir`. Read `<git-common-dir>/pi/agents/` and `docs/agents/` for prior configuration. Local files take precedence.
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
 - Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
@@ -35,6 +35,8 @@ Look at the current repo to understand its starting state. Read whatever exists;
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
 Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
+
+**Configuration placement.** Recommend local configuration when the repository has team-owned instructions and the setup is personal. Confirm whether to write to `<git-common-dir>/pi/agents/` (shared across linked worktrees, untracked) or `docs/agents/` (shared with the team). Use the chosen directory for all configuration files. In local mode, leave repository `AGENTS.md` and `CLAUDE.md` unchanged.
 
 **Section A: Issue tracker.**
 
@@ -48,7 +50,7 @@ Default posture: these skills were designed for GitHub. If a `git remote` points
 - **Jira + local Markdown**: team epics and issues in Jira; internal work and epic memory in the shared Git directory, accessible from every worktree. Recommend this when the team uses Jira, regardless of Git host.
 - **Other** (Jira-only, Linear, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
 
-Record the choice in `docs/agents/issue-tracker.md`. For Jira + local Markdown, also seed `docs/agents/worktrees.md`; confirm any known Jira project key with the user. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
+Record the choice in `issue-tracker.md` in the chosen configuration directory. For Jira + local Markdown, also seed `worktrees.md`; confirm any known Jira project key with the user. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
 
 **Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
 
@@ -66,15 +68,17 @@ Offer **multi-context** (a root `CONTEXT-MAP.md` pointing to per-context `CONTEX
 
 Show the user a draft of:
 
-- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
-- For Jira + local Markdown, `docs/agents/worktrees.md` and the corresponding worktrees pointer
+- The chosen configuration directory and the contents of `issue-tracker.md`, `domain.md` and `triage-labels.md` (the last only when `triage` is installed).
+- For Jira + local Markdown, `worktrees.md`.
+- In tracked mode only, the `## Agent skills` block for the existing team instruction file.
 
 Let them edit before writing.
 
 ### 4. Write
 
-**Pick the file to edit:**
+**Local mode:** Write the configuration files in `<git-common-dir>/pi/agents/` using the templates below. The global engineering skills discovery rule loads them from any worktree. Leave tracked instruction files untouched. Skip the team instruction block below.
+
+**Tracked mode — pick the file to edit:**
 
 - If `CLAUDE.md` exists, edit it.
 - Else if `AGENTS.md` exists, edit it.
@@ -112,18 +116,18 @@ For Jira + local Markdown, add this sub-block:
 Discover and maintain shared epic memory using the `epic-ledger` skill. See `docs/agents/worktrees.md`.
 ```
 
-Then write the docs files using the seed templates in this skill folder as a starting point:
+In either mode, write the configuration files in the chosen directory using the seed templates. Adapt the domain paths to existing ADRs and context layout. For hybrid trackers, record whether triage applies to local tickets only:
 
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
 - [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [issue-tracker-jira-local.md](./issue-tracker-jira-local.md): hybrid Jira + local Markdown
-- [worktrees-jira-local.md](./worktrees-jira-local.md): hybrid worktree conventions (write as `docs/agents/worktrees.md`)
+- [worktrees-jira-local.md](./worktrees-jira-local.md): hybrid worktree conventions (write as `worktrees.md`)
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout
 
-For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
+For "other" issue trackers, write `issue-tracker.md` from scratch using the user's description.
 
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Tell the user the setup is complete and which engineering skills will now read from these files. Report the chosen configuration directory. Mention they can edit its Markdown files directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.

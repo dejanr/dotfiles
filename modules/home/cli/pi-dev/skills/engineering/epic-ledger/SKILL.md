@@ -8,7 +8,7 @@ description: Discover and maintain shared epic memory on worktree session start,
 ## Discover before implementation
 
 1. Resolve the shared Git directory (`git rev-parse --path-format=absolute --git-common-dir`), branch and checkout path. The ledgers live at `<git-common-dir>/pi/epics/<epic-key>.md`.
-2. Read `docs/agents/worktrees.md` and `docs/agents/issue-tracker.md` if present. Use `git worktree list --porcelain` to discover existing checkouts regardless of location. Find a ledger by exact branch name, then by ticket reference or epic key in the branch or directory name.
+2. Read `worktrees.md` and `issue-tracker.md` from `<git-common-dir>/pi/agents/`, falling back to `docs/agents/` for missing files. Use `git worktree list --porcelain` to discover existing checkouts regardless of location. Find a ledger by exact branch name, then by ticket reference or epic key in the branch or directory name.
 3. If unmatched, resolve the ticket's parent epic through the configured tracker. For local tickets use the local naming convention and recorded epic key; for Jira normalize the key to uppercase and use the `jira-tickets` skill. Explicit user context takes precedence over inferred keys.
 4. Read the matching ledger. If membership is ambiguous or lookup fails, surface the uncertainty. If there is no epic, continue normally. Create a missing ledger when starting work on an epic.
 
