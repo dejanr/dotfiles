@@ -120,6 +120,7 @@ in
   figma-bridge = super.callPackage ./figma-bridge { };
   pulumi = super.callPackage ./pulumi { };
   opencode = super.callPackage ./opencode { };
+  grok-build = super.callPackage ./grok-build.nix { };
   rift = super.callPackage ./rift { };
   meshcommander = super.callPackage ./meshcommander { };
   microsoft-rush = super.callPackage ./microsoft-rush { };

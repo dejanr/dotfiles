@@ -67,6 +67,7 @@ in
 
       # AI and coding assistants
       claude-code
+      grok-build
       antigravity-cli
       mermaid-cli
 
