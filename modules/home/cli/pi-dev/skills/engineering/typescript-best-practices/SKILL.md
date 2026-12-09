@@ -8,6 +8,30 @@ license: MIT
 
 Read [Type System Discipline](references/principles.md#type-system-discipline) first.
 
+## Readability — always apply
+
+Use Airbnb-inspired spacing and block structure in all new and modified TypeScript and TSX code. Respect the repository's formatter and lint rules; keep unrelated code unchanged.
+
+- Group consecutive, related `const` and `let` declarations without empty lines between each one.
+- Separate declarations from control flow (`if`, `for`, `while`, `switch`, `try`) and distinct stages of work with a blank line.
+- Use braces for conditional branches and loops, including single-statement guards. Put a blank line after a guard when another statement follows.
+- Leave a blank line before a `return` or `throw` that follows setup or other work. A block containing only `return` or `throw` needs no padding.
+- Use blank lines between test setup, actions and assertions. Keep related assertions together.
+- Break long conditions and expressions across lines when that exposes their structure. Avoid blank lines at the start or end of blocks.
+
+```ts
+const resolveName = (names: string[], selected: string): string => {
+  const normalized = selected.trim();
+  const match = names.find((name) => name === normalized);
+
+  if (!match) {
+    throw new Error('Unknown name');
+  }
+
+  return match;
+};
+```
+
 | Rule                  | Summary                                                                                                                                                                                                              |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Discriminated unions  | Model variants with a `kind` literal discriminant so impossible states can't be represented. No optional-field bags.                                                                                                 |
