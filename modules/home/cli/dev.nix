@@ -17,6 +17,7 @@ in
 
   config = mkIf cfg.enable {
     modules.home.cli.grok-build.enable = mkDefault true;
+    modules.home.cli.antigravity.enable = mkDefault true;
 
     home.file = {
       "npmrc" = {
@@ -69,7 +70,6 @@ in
 
       # AI and coding assistants
       claude-code
-      antigravity-cli
       mermaid-cli
 
       # Network tools

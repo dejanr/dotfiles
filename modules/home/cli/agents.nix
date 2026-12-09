@@ -10,7 +10,7 @@ let
   cfg = config.modules.home.cli;
 in
 {
-  config = lib.mkIf (cfg.pi-dev.enable || cfg.grok-build.enable) {
+  config = lib.mkIf (cfg.pi-dev.enable || cfg.grok-build.enable || cfg.antigravity.enable) {
     home.file.".agents/skills".source = ./agents/skills;
 
     home.packages = [
