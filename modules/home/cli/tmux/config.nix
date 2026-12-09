@@ -126,6 +126,8 @@ in
 
   bind -T root C-S-MouseUp1Pane if-shell -F '#{mouse_hyperlink}' {
     run-shell -b '${tmuxOpenNvimLink}/bin/tmux-open-nvim-link #{q:mouse_pane} #{q:mouse_hyperlink}'
+  } {
+    run-shell -b '${tmuxOpenNvimLink}/bin/tmux-open-nvim-link #{q:mouse_pane} --from-line #{mouse_x} #{q:mouse_line}'
   }
 
   # Copy mode (vi bindings)

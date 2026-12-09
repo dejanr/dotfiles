@@ -37,8 +37,11 @@ type paneContext struct {
 }
 
 var (
-	lineSuffix   = regexp.MustCompile(`:([0-9]+)(?::([0-9]+))?$`)
-	lineFragment = regexp.MustCompile(`^L([0-9]+)(?:C([0-9]+))?$`)
+	lineSuffix     = regexp.MustCompile(`:([0-9]+)(?::([0-9]+))?$`)
+	lineFragment   = regexp.MustCompile(`^L([0-9]+)(?:C([0-9]+))?$`)
+	pathInLine     = regexp.MustCompile(`(?:file://[^\s'"<>]+|(?:~|\.\.?)?(?:/[\w.+@-]+)+|(?:[\w.+@-]+/)+[\w.+@-]+)(?::[0-9]+(?::[0-9]+)?)?`)
+	basenameInLine = regexp.MustCompile(`[\w.+@-]+\.[\w.+@-]+`)
+	webURLInLine   = regexp.MustCompile(`https?://[^\s<>"']+`)
 )
 
 func run(name string, args ...string) (string, error) {
@@ -247,16 +250,198 @@ func openTarget(pane paneContext, target fileTarget) error {
 	return err
 }
 
+func linkAtColumn(line string, column int) (string, bool) {
+	if column < 0 || line == "" {
+		return "", false
+	}
+	bestStart, bestEnd := -1, -1
+	var best string
+	consider := func(start, end int, raw string) {
+		cell := runeColumn(line, start)
+		if column < cell || column >= cell+runeColumn(raw, len(raw)) {
+			return
+		}
+		if best == "" || end-start > bestEnd-bestStart {
+			best, bestStart, bestEnd = raw, start, end
+		}
+	}
+	for _, match := range pathInLine.FindAllStringIndex(line, -1) {
+		if !pathSchemeAllowed(line, match[0]) {
+			continue
+		}
+		consider(match[0], match[1], line[match[0]:match[1]])
+	}
+	if best == "" {
+		for _, match := range basenameInLine.FindAllStringIndex(line, -1) {
+			if !pathSchemeAllowed(line, match[0]) {
+				continue
+			}
+			consider(match[0], match[1], line[match[0]:match[1]])
+		}
+	}
+	if best == "" {
+		return "", false
+	}
+	return best, true
+}
+
+func runeColumn(text string, byteIndex int) int {
+	if byteIndex > len(text) {
+		byteIndex = len(text)
+	}
+	return len([]rune(text[:byteIndex]))
+}
+
+func pathSchemeAllowed(line string, start int) bool {
+	wordStart := start
+	for wordStart > 0 && line[wordStart-1] != ' ' && line[wordStart-1] != '\t' {
+		wordStart--
+	}
+	wordEnd := start
+	for wordEnd < len(line) && line[wordEnd] != ' ' && line[wordEnd] != '\t' {
+		wordEnd++
+	}
+	word := line[wordStart:wordEnd]
+	scheme := strings.Index(word, "://")
+	if scheme < 0 {
+		return true
+	}
+	nameStart := scheme
+	for nameStart > 0 && isSchemeChar(word[nameStart-1]) {
+		nameStart--
+	}
+	if word[nameStart:scheme] == "file" {
+		return true
+	}
+	return start < wordStart+scheme
+}
+
+func isSchemeChar(char byte) bool {
+	return char >= 'a' && char <= 'z' || char >= 'A' && char <= 'Z'
+}
+
+func basenameAtColumn(line string, column int) string {
+	raw, ok := linkAtColumn(line, column)
+	if !ok || strings.Contains(raw, "/") || strings.HasPrefix(raw, "file:") {
+		return ""
+	}
+	if cut, _, found := strings.Cut(raw, ":"); found {
+		raw = cut
+	}
+	return raw
+}
+
+func gitFilesNamed(cwd, name string) []string {
+	if name == "" || strings.Contains(name, "/") || strings.ContainsAny(name, "*?[]\\:") || !strings.Contains(name, ".") {
+		return nil
+	}
+	top, err := run("git", "-C", cwd, "rev-parse", "--show-toplevel")
+	if err != nil || top == "" {
+		return nil
+	}
+	spec := ":(glob)**/" + name
+	var matches []string
+	for _, args := range [][]string{
+		{"-C", top, "ls-files", "-z", "--", spec},
+		{"-C", top, "ls-files", "-z", "--others", "--exclude-standard", "--", spec},
+	} {
+		output, err := run("git", args...)
+		if err != nil || output == "" {
+			continue
+		}
+		for _, relative := range strings.Split(output, "\x00") {
+			if relative == "" {
+				continue
+			}
+			matches = append(matches, filepath.Join(top, relative))
+		}
+	}
+	sort.Strings(matches)
+	compact := matches[:0]
+	for _, match := range matches {
+		if len(compact) == 0 || compact[len(compact)-1] != match {
+			compact = append(compact, match)
+		}
+	}
+	return compact
+}
+
+func webURLAtColumn(line string, column int) (string, bool) {
+	if column < 0 || line == "" {
+		return "", false
+	}
+	for _, match := range webURLInLine.FindAllStringIndex(line, -1) {
+		raw := strings.TrimRight(line[match[0]:match[1]], ".,;:)]}>\"'")
+		if raw == "" {
+			continue
+		}
+		start := runeColumn(line, match[0])
+		if column < start || column >= start+len([]rune(raw)) {
+			continue
+		}
+		if link, ok := browserURL(raw); ok {
+			return link, true
+		}
+	}
+	return "", false
+}
+
+func browserURL(raw string) (string, bool) {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Host == "" {
+		return "", false
+	}
+	if !strings.EqualFold(parsed.Scheme, "http") && !strings.EqualFold(parsed.Scheme, "https") {
+		return "", false
+	}
+	return raw, true
+}
+
+func openBrowser(link string) error {
+	command := "xdg-open"
+	if runtime.GOOS == "darwin" {
+		command = "open"
+	}
+	_, err := run(command, link)
+	return err
+}
+
+func openClicked(context paneContext, raw string) error {
+	if link, ok := browserURL(raw); ok {
+		return openBrowser(link)
+	}
+	target, valid := resolveFileLink(raw, context.cwd)
+	if !valid {
+		return nil
+	}
+	return openTarget(context, target)
+}
+
+func openFromLine(pane string, column int, line string) error {
+	context, err := readPaneContext("", pane)
+	if err != nil {
+		return err
+	}
+	if raw, ok := webURLAtColumn(line, column); ok {
+		return openClicked(context, raw)
+	}
+	if raw, ok := linkAtColumn(line, column); ok && (strings.Contains(raw, "/") || strings.HasPrefix(raw, "file:")) {
+		return openClicked(context, raw)
+	}
+	name := basenameAtColumn(line, column)
+	matches := gitFilesNamed(context.cwd, name)
+	if len(matches) != 1 {
+		return nil
+	}
+	return openClicked(context, matches[0])
+}
+
 func openLink(pane, link string) error {
 	context, err := readPaneContext("", pane)
 	if err != nil {
 		return err
 	}
-	target, valid := resolveFileLink(link, context.cwd)
-	if !valid {
-		return nil
-	}
-	return openTarget(context, target)
+	return openClicked(context, link)
 }
 
 func openLocalLink(link string) error {
@@ -292,14 +477,21 @@ func openLocalLink(link string) error {
 }
 
 func main() {
-	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: tmux-open-nvim-link PANE LINK\n       tmux-open-nvim-link --local FILE_OR_URL")
+	if len(os.Args) != 3 && !(len(os.Args) == 5 && os.Args[2] == "--from-line") {
+		fmt.Fprintln(os.Stderr, "usage: tmux-open-nvim-link PANE LINK\n       tmux-open-nvim-link PANE --from-line COLUMN LINE\n       tmux-open-nvim-link --local FILE_OR_URL")
 		os.Exit(1)
 	}
 	local := os.Args[1] == "--local"
 	var err error
 	if local {
 		err = openLocalLink(os.Args[2])
+	} else if len(os.Args) == 5 {
+		column, convErr := strconv.Atoi(os.Args[3])
+		if convErr != nil {
+			err = fmt.Errorf("column: %w", convErr)
+		} else {
+			err = openFromLine(os.Args[1], column, os.Args[4])
+		}
 	} else {
 		err = openLink(os.Args[1], os.Args[2])
 	}

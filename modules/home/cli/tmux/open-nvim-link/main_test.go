@@ -60,6 +60,41 @@ func TestResolveFileLink(t *testing.T) {
 	}
 }
 
+func TestLinkAtColumn(t *testing.T) {
+	line := "see modules/home/cli/tmux/config.nix:12 and https://example.com/file.nix"
+	config := strings.Index(line, "modules/")
+	column := len([]rune(line[:config])) + len([]rune("modules/home/"))
+	got, ok := linkAtColumn(line, column)
+	if !ok || got != "modules/home/cli/tmux/config.nix:12" {
+		t.Fatalf("path = %q, %v", got, ok)
+	}
+	web := strings.Index(line, "example.com")
+	got, ok = linkAtColumn(line, len([]rune(line[:web]))+1)
+	if ok {
+		t.Fatalf("web URL matched %q", got)
+	}
+	summary := "Exploring README.md, ran 1 command"
+	nameAt := strings.Index(summary, "README")
+	got, ok = linkAtColumn(summary, len([]rune(summary[:nameAt]))+2)
+	if !ok || got != "README.md" {
+		t.Fatalf("basename = %q, %v", got, ok)
+	}
+	if got := basenameAtColumn(summary, len([]rune(summary[:nameAt]))+2); got != "README.md" {
+		t.Fatalf("basename token = %q", got)
+	}
+	if got := basenameAtColumn(line, column); got != "" {
+		t.Fatalf("path click returned basename %q", got)
+	}
+	urlColumn := len([]rune(line[:strings.Index(line, "https://")])) + 4
+	got, ok = webURLAtColumn(line, urlColumn)
+	if !ok || got != "https://example.com/file.nix" {
+		t.Fatalf("url = %q, %v", got, ok)
+	}
+	if _, ok := browserURL("javascript:alert(1)"); ok {
+		t.Fatal("accepted javascript URL")
+	}
+}
+
 func TestCLIProcess(t *testing.T) {
 	if os.Getenv("TMUX_OPENER_TEST_PROCESS") != "1" {
 		return

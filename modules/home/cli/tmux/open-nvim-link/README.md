@@ -7,7 +7,7 @@ tmux-open-nvim-link PANE LINK
 tmux-open-nvim-link --local FILE_OR_URL
 ```
 
-The pane-aware mode is used by tmux's Ctrl+Shift-click and plain-click bindings. It resolves relative paths against the clicked pane and reuses a Neovim in the same session, or creates a Neovim window there. Non-file hyperlinks are ignored.
+The pane-aware mode is used by tmux's Ctrl+Shift-click and plain-click bindings. A file path opens in Neovim in the clicked pane's session. An `http` or `https` URL opens in the browser. Other schemes are ignored.
 
 The file-opening behavior is the same locally and over SSH: the terminal forwards file clicks to tmux, and the handler runs on the tmux host. HTTP/HTTPS clicks instead use the local terminal's normal browser opener, including links displayed by a remote session. The [terminal routing patches](../../../../../overlays/90-apps/terminal-links/README.md) provide this split for Ctrl+Shift-click without changing link schemes or adding an SSH routing service.
 
@@ -29,7 +29,7 @@ After applying the terminal settings locally and reloading tmux on the target ho
 printf '\e]8;;file:///etc/hosts#L1\e\\Open hosts on this tmux host\e]8;;\e\\\n'
 ```
 
-For file opening, tmux needs an actual OSC 8 hyperlink, not just a path recognized by the terminal. The binding applies in normal pane mode; tmux copy-mode and the terminal's own scrollback are not covered.
+Ctrl+Shift-click uses an OSC 8 hyperlink when the cell has one. Otherwise it reads the text under the pointer. A file path opens in Neovim: a `file://` URL, an absolute path, or a relative path that contains a directory. A bare filename opens only when the pane directory's Git tree has exactly one file of that name. An `http` or `https` URL opens in the browser. The binding applies in normal pane mode; tmux copy-mode and the terminal's own scrollback are not covered.
 
 The [tmux hover patch](../../../../../overlays/90-apps/tmux/README.md) adds a hand pointer when Ctrl+Shift is held while moving across hyperlink cells. It requires a newly started patched tmux server on the tmux host, not just a config reload. Modifier-only changes and movement within one terminal cell are not reliably reported to tmux.
 

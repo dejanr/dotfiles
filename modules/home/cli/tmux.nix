@@ -56,7 +56,13 @@ let
     postInstall = ''
       wrapProgram "$out/bin/tmux-open-nvim-link" \
         --prefix PATH : ${
-          lib.makeBinPath ([ pkgs.tmux ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.libnotify ])
+          lib.makeBinPath (
+            [ pkgs.tmux ]
+            ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+              pkgs.libnotify
+              pkgs.xdg-utils
+            ]
+          )
         } \
         --suffix PATH : ${lib.makeBinPath [ pkgs.neovim ]}
     '';
