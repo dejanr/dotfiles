@@ -22,7 +22,33 @@ local function get_current_tmux_session()
   return session ~= "" and session or nil
 end
 
-local function find_pi_pane()
+local agents = {
+  pi = {
+    prompt = "Send to pi: ",
+    sent = "Sent to pi-dev (%s)",
+  },
+  grok = {
+    prompt = "Send to grok: ",
+    sent = "Sent to grok (%s)",
+  },
+}
+
+local function classify_pane(pane_cmd, pane_title, pi_pane_running, pi_running, grok_running)
+  if pane_cmd == "grok" or pane_cmd == "agent-host" or grok_running == "1" then
+    return "grok"
+  end
+
+  local is_pi_command = pane_cmd == "pi" or pane_cmd == "p"
+  local is_pi_title = pane_title:match("^π") or pane_title:match("^[Pp]i")
+  local has_pi_signal = pi_pane_running == "1" or pi_running == "1"
+  if is_pi_command or is_pi_title or has_pi_signal then
+    return "pi"
+  end
+
+  return nil
+end
+
+local function list_agent_panes()
   local session = get_current_tmux_session()
   if not session then
     vim.notify("Not running inside a tmux session", vim.log.levels.WARN)
@@ -30,7 +56,7 @@ local function find_pi_pane()
   end
 
   local cmd = string.format(
-    "tmux list-panes -s -t '%s' -F '#{session_name}:#{window_index}.#{pane_index}\t#{pane_current_command}\t#{pane_title}\t#{@pi_pane_running}\t#{@pi_running}' 2>/dev/null",
+    "tmux list-panes -s -t '%s' -F '#{session_name}:#{window_index}.#{pane_index}\t#{pane_current_command}\t#{pane_title}\t#{@pi_pane_running}\t#{@pi_running}\t#{@grok_pane_running}' 2>/dev/null",
     session
   )
   local handle = io.popen(cmd)
@@ -41,19 +67,20 @@ local function find_pi_pane()
   local output = handle:read("*a")
   handle:close()
 
+  local found = {}
+  local seen = {}
   for line in output:gmatch("[^\n]+") do
-    local target, pane_cmd, pane_title, pi_pane_running, pi_running = line:match("^([^\t]+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t([^\t]*)$")
-    if target then
-      local is_pi_command = pane_cmd == "pi" or pane_cmd == "p"
-      local is_pi_title = pane_title:match("^π") or pane_title:match("^[Pp]i")
-      local has_pi_signal = pi_pane_running == "1" or pi_running == "1"
-      if is_pi_command or is_pi_title or has_pi_signal then
-        return target
-      end
+    local target, pane_cmd, pane_title, pi_pane_running, pi_running, grok_running =
+      line:match("^([^\t]+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t([^\t]*)$")
+    local agent = target
+      and classify_pane(pane_cmd, pane_title, pi_pane_running, pi_running, grok_running)
+    if agent and not seen[agent] then
+      seen[agent] = true
+      found[#found + 1] = { agent = agent, target = target }
     end
   end
 
-  return nil
+  return found
 end
 
 local function get_visual_selection()
@@ -94,8 +121,14 @@ local function get_visual_selection()
   return table.concat(lines, "\n"), start_line, end_line
 end
 
-local function send_to_tmux(target, text)
-  -- Clear any existing input in pi-dev first (Ctrl+A select all, then delete)
+local function send_to_tmux(target, text, agent)
+  if agent == "grok" then
+    -- Space focuses the prompt from the transcript. If the prompt is already
+    -- focused it inserts a character, which the clear below removes.
+    os.execute(string.format("tmux send-keys -t '%s' Space", target))
+  end
+
+  -- Clear any existing input first (Ctrl+A to the start, Ctrl+K kills the line)
   os.execute(string.format("tmux send-keys -t '%s' C-a C-k", target))
 
   -- Use 3-step bracketed paste so pi treats content as pasted text,
@@ -129,22 +162,17 @@ local function send_to_tmux(target, text)
   return true
 end
 
-function M.send_selection()
-  local selection, line_start, line_end = get_visual_selection()
-  if not selection or selection == "" then
-    vim.notify("No selection to send", vim.log.levels.WARN)
-    return
-  end
-
-  local target = M.config.pane_target or find_pi_pane()
-  if not target then
-    vim.notify("Could not find pi-dev tmux pane", vim.log.levels.ERROR)
-    return
+local function deliver(agent, target, selection, line_start, line_end)
+  local spec = agents[agent]
+  if agent == "grok" and M.config.grok_pane_target then
+    target = M.config.grok_pane_target
+  elseif agent == "pi" and M.config.pane_target then
+    target = M.config.pane_target
   end
 
   local filepath = vim.fn.expand("%:p")
 
-  vim.ui.input({ prompt = "Send to pi: " }, function(input)
+  vim.ui.input({ prompt = spec.prompt }, function(input)
     if input == nil then
       vim.notify("Cancelled", vim.log.levels.INFO)
       return
@@ -160,14 +188,50 @@ function M.send_selection()
       message = file_tag
     end
 
-    if send_to_tmux(target, message) then
+    if send_to_tmux(target, message, agent) then
       local session, window = target:match("^([^:]+):(%d+)")
       if session and window then
         os.execute(string.format("tmux select-window -t '%s:%s'", session, window))
         os.execute(string.format("tmux select-pane -t '%s'", target))
       end
-      vim.notify(string.format("Sent to pi-dev (%s)", target), vim.log.levels.INFO)
+      vim.notify(string.format(spec.sent, target), vim.log.levels.INFO)
     end
+  end)
+end
+
+function M.send_selection()
+  local selection, line_start, line_end = get_visual_selection()
+  if not selection or selection == "" then
+    vim.notify("No selection to send", vim.log.levels.WARN)
+    return
+  end
+
+  local found = list_agent_panes()
+  if not found then
+    return
+  end
+
+  if #found == 0 then
+    vim.notify("Could not find a pi or grok tmux pane", vim.log.levels.ERROR)
+    return
+  end
+
+  if #found == 1 then
+    deliver(found[1].agent, found[1].target, selection, line_start, line_end)
+    return
+  end
+
+  vim.ui.select(found, {
+    prompt = "Send to",
+    format_item = function(item)
+      return item.agent
+    end,
+  }, function(choice)
+    if not choice then
+      vim.notify("Cancelled", vim.log.levels.INFO)
+      return
+    end
+    deliver(choice.agent, choice.target, selection, line_start, line_end)
   end)
 end
 

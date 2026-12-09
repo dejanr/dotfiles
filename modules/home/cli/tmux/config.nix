@@ -4,7 +4,13 @@
   tmuxOpenNvimLink,
 }:
 let
-  windowLabel = "#{?#{!=:#{@pi_topic},},pi - #{qh:@pi_topic},#W}";
+  grokPane = "#{||:#{==:#{pane_current_command},grok},#{==:#{pane_current_command},agent-host}}";
+  grokLabel = "#{?#{!=:#{@grok_topic},},grok - #{qh:@grok_topic},#W}";
+  piLabel = "#{?#{!=:#{@pi_topic},},pi - #{qh:@pi_topic},#W}";
+  windowLabel = "#{?${grokPane},${grokLabel},${piLabel}}";
+  grokWindowFlag = option: "#{m:*1*,#{P:#{?${grokPane},#{${option}},}}}";
+  windowRunning = "#{||:#{==:#{@pi_running},1},${grokWindowFlag "@grok_pane_running"}}";
+  windowUnread = "#{||:#{==:#{@pi_unread},1},${grokWindowFlag "@grok_unread"}}";
   isReviewWindow = "#{==:#{window_name},diff}";
   reviewTab =
     style:
@@ -162,12 +168,15 @@ in
   setw -g window-status-separator ""
   setw -g window-status-style "NONE,fg=#${colors.base04},bg=#${colors.base00}"
   setw -g window-status-current-style "none"
-  setw -g window-status-format "#{?${isReviewWindow},,#[default] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}]● #[default],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}]● #[default],}}#I | ${windowLabel} #F }"
-  setw -g window-status-current-format "#{?${isReviewWindow},,#[fg=#${colors.base05} bg=#${colors.base04} bold] #{?#{==:#{@pi_running},1},#[fg=#${colors.base09}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],#{?#{==:#{@pi_unread},1},#[fg=#${colors.base08}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],}}#I | ${windowLabel} #F }"
+  setw -g window-status-format "#{?${isReviewWindow},,#[default] #{?${windowRunning},#[fg=#${colors.base09}]● #[default],#{?${windowUnread},#[fg=#${colors.base08}]● #[default],}}#I | ${windowLabel} #F }"
+  setw -g window-status-current-format "#{?${isReviewWindow},,#[fg=#${colors.base05} bg=#${colors.base04} bold] #{?${windowRunning},#[fg=#${colors.base09}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],#{?${windowUnread},#[fg=#${colors.base08}#,bg=#${colors.base04}#,nobold]● #[fg=#${colors.base05}#,bg=#${colors.base04}#,bold],}}#I | ${windowLabel} #F }"
 
   set-hook -g client-focus-in 'set-window-option @pi_unread 0'
   set-hook -g after-select-window 'set-window-option @pi_unread 0'
   set-hook -g after-select-pane 'set-window-option @pi_unread 0'
+  set-hook -g client-focus-in[1] 'set-option -pq @grok_unread 0'
+  set-hook -g after-select-window[1] 'set-option -pq @grok_unread 0'
+  set-hook -g after-select-pane[1] 'set-option -pq @grok_unread 0'
 
   set-option -g update-environment "DISPLAY KRB5CCNAME MSYSTEM SSH_ASKPASS SSH_AUTH_SOCK SSH_AGENT_PID SSH_CONNECTION WINDOWID XAUTHORITY WAYLAND_DISPLAY XDG_RUNTIME_DIR DIRENV_DIFF DIRENV_DIR DIRENV_WATCHES"
 

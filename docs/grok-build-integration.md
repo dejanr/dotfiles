@@ -2,7 +2,7 @@
 
 ## Implementation status
 
-The independent Grok module and shared instructions/skills are implemented in the dotfiles source. There are 39 shared skills and three retained Pi-local skills (`pi-dev-upgrade`, `pi-share`, and `security-audit`, pending separate review). MCP sharing and further extension adapters remain follow-ups. No host activation has been performed.
+The independent Grok module and shared instructions/skills are implemented in the dotfiles source. There are 40 shared skills and two retained Pi-local skills (`pi-dev-upgrade` and `pi-share`). The direnv, session topic, and terminal signal integrations are implemented using native Grok settings and a client status-line adapter. Shared MCP and other extension adapters remain follow-ups. No host activation has been performed.
 
 ## Recommendation
 
@@ -36,7 +36,7 @@ Using a temporary home and `grok inspect --json`, without signing in or making a
 
 Discovery is not proof that each skill's workflow is portable; those need individual review.
 
-After implementing the shared layout, a temporary home using the evaluated Home Manager sources and generated TOML discovered all 39 shared skills via `grok inspect --json`, and Pi's offline RPC `get_commands` returned all 42 skill commands. Linux host evaluation passed for `framework` (both), `zima` (Pi only), and `dejli` (Grok only). Darwin's Grok settings evaluated; evaluating all its Home Manager files requires an existing Darwin-only Obsidian plugin build unavailable on this Linux host. Pi extension typechecking passed.
+After implementing the shared layout, a temporary home using the evaluated Home Manager sources and generated TOML discovered all 39 shared skills via `grok inspect --json`, and Pi's offline RPC `get_commands` returned all 42 skill commands. Linux host evaluation passed for `framework` (both), `zima` (Pi only), and `dejli` (Grok only). Darwin's Grok settings evaluated; evaluating all its Home Manager files requires an existing Darwin-only Obsidian plugin build unavailable on this Linux host. Pi extension typechecking passed. After moving `security-audit` unchanged into the shared directory, both discovery checks were repeated: Grok now lists 40 skills and Pi still lists 42.
 
 ### Grok configuration and writable state
 
@@ -53,9 +53,22 @@ auto_update = false
 [models]
 default_reasoning_effort = "high"
 
+[session]
+load_envrc = true
+
+[features]
+auto_title_border = true
+
+[ui.notifications]
+progress_bar = true
+
+[ui.notifications.title]
+enabled = true
+
 [ui.status_line]
-type = "builtin"
-items = ["cwd", "model", "context", "session-name"]
+type = "command"
+command = "/nix/store/...-grok-status-line/bin/grok-status-line"
+refresh_interval = 5
 
 [compat.claude]
 hooks = false
@@ -95,7 +108,7 @@ The existing package, `overlays/90-apps/grok-build.nix`, is already pinned for f
 
 Move portable skills into the shared directory with their complete supporting assets. Most text-based engineering workflows and shell-based tools can be shared directly. Review skill frontmatter and tool names against both loaders; Grok uses `/name`, Pi uses `/skill:name`, and skill-specific model overrides are not a portable contract.
 
-- Keep `pi-dev-upgrade` and `pi-share` Pi-specific initially. Retain `security-audit` in its existing Pi-only location pending a separate portability review.
+- Keep `pi-dev-upgrade` and `pi-share` Pi-specific initially.
 - Generalize maintenance skills such as `skill-discovery`, `chat-to-skill`, and `improve-skill` so they know the common source, can identify the active harness, and do not attempt to write into Nix store paths.
 - Review delegation-dependent skills for the available subagent mechanism and a fallback when none is available. Keep the same task contract rather than duplicating entire skill bodies.
 - Fix existing hard-coded paths in `web-browser`, `openscad`, `nvim-config`, `ghidra.nix` (`GHIDRA_DECOMPILE_SCRIPTS`), the top-level `AGENTS.md`, and relevant docs. Preserve existing project skill configuration lookup conventions during this migration.
@@ -112,13 +125,23 @@ Every current local Pi extension declares `@earendil-works/pi-coding-agent` as a
 | `footer` | Native status line first; optional command consuming Grok's JSON for Git and direnv status | First follow-up |
 | `review` | Shared Hunk CLI workflow or skill; existing tmux review integration | High |
 | `commit`, `commit-all` | Shared commit workflow with an explicit approval step, keeping Pi's existing UI | High |
-| `session-topic` | Grok `/rename`, existing tmux worktree metadata where useful | High |
-| `direnv`, `cwd-history`, `terminal-signals` | Inspect native behavior; use shared shell tools or thin lifecycle hooks only for missing behavior | Later |
+| `session-topic` | Native automatic titles and `/rename`, tmux topic bridge with existing worktree metadata | Implemented |
+| `direnv` | Native `.envrc` loading, allowed/blocked indicator in the status line | Implemented |
+| `terminal-signals` | Native terminal progress and titles; tmux running/unread dots | Implemented |
+| `cwd-history` | Inspect native behavior before adding an adapter | Later |
 | `answer`, `loop`, `prompt-model` | Evaluate native question UI, `/goal`, skills and model selection before porting | Later |
 | `websearch`, `usage-bars` | Start with Grok's built-in search and `/usage` | Native |
 | `tenstorrent`, `ds4`, `cursor-provider` | Keep Pi-specific; separate Grok model configuration only if needed and supported | Out of scope |
 
 Extract reusable behavior behind plain CLI scripts or MCP interfaces when it has real consumers in both agents. Keep lifecycle and UI adapters thin. Do not build an abstraction over every extension up front.
+
+### Implemented terminal integrations
+
+`modules/home/cli/grok-build/status-line.py` consumes Grok's documented status-line JSON from the TUI. It displays the working directory, branch, direnv approval status, model, context usage, and session title. It reuses the existing `pi-session-topic` Git worktree metadata as a fallback before Grok names the session. Use `/rename <title>` or `/rename --auto` for native session naming. The existing tmux `Ctrl+S` then `r` Hunk keybinding continues to review the recorded worktree base; no model-driven `/diff` command is necessary.
+
+The adapter sets Grok-specific pane options: `@grok_topic`, `@grok_session_id`, `@grok_pane_running`, and `@grok_unread`. The tmux configuration renders them alongside Pi's existing topic and running/unread indicators, clears unread state on focus, and ignores stale Grok options when the pane no longer runs Grok. Progress OSC sequences and terminal title updates are handled by Grok itself. The status line is client-side rather than a backend session hook, so it does not confuse a shared daemon's environment with the frontend's tmux pane. It only tracks turns for the session whose status line is currently rendered, not hidden tabs in Grok's own dashboard or headless runs. It never executes `.envrc` itself or changes sandbox permissions.
+
+Local tests: `python3 modules/home/cli/grok-build/test_status_line.py -v`. The tests exercise Git worktree title fallback, direnv approval status without executing `.envrc`, and busy/idle/unread/renaming transitions against an isolated tmux server. The generated Home Manager TOML and helper package build, and the evaluated tmux configuration was exercised with synthetic Grok status payloads. Live authenticated Grok turn behavior has not been tested.
 
 Start shared MCP support with the existing Draw stdio server and optional ExcalidrawZ HTTP endpoint. A common Nix definition can provide server names, `command`/`args` or `url`, and enable conditions, which Pi renders as `mcpServers` JSON and Grok as `mcp_servers` TOML. Only map fields supported by each client; Pi-specific `description`, timeout and exposure semantics need not be carried over. Preserve the existing Pi options during migration. Keep app-specific Pi adapters such as Blender `extraExtensions` and the Figma Pi package independent unless a standalone MCP interface is verified. Credentials remain runtime-managed, never in the Nix store.
 
