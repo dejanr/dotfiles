@@ -83,12 +83,11 @@ gh api repos/<owner>/<repo>/contents/<path>/SKILL.md --jq '.content' | base64 -d
 
 ## Install skill
 
-Skills are managed via Nix — `~/.pi/agent/skills/` is a read-only Nix store symlink.
-Install into the dotfiles source, then rebuild to activate.
+Shared skills are managed via Nix — `~/.agents/skills/` is a read-only Nix store link. Review the skill and its supporting files before installing. Install into the dotfiles source, then rebuild to activate.
 
 ```bash
 gh repo clone <owner>/<repo> /tmp/<repo>
-cp -r /tmp/<repo>/skills/<skill-name> ~/.dotfiles/modules/home/cli/pi-dev/skills/
+cp -r /tmp/<repo>/skills/<skill-name> ~/.dotfiles/modules/home/cli/agents/skills/
 ```
 
 After copying, remind the user to rebuild (`sudo nixos-rebuild switch --flake ~/.dotfiles#` or `nix run nix-darwin -- switch --flake ~/.dotfiles#`) to activate the new skill.
@@ -100,5 +99,5 @@ Show matching skills as table: | Repository | Description |
 After results, offer:
 
 1. View a specific skill's SKILL.md
-2. Install a skill to `~/.pi/agent/skills/`
+2. Install a skill into the shared dotfiles skill directory
 3. Search for different keywords

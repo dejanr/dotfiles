@@ -39,6 +39,6 @@ in
         ]
       );
 
-    home.sessionVariables.GHIDRA_DECOMPILE_SCRIPTS = "${./pi-dev/skills/ghidra-decompile}/tools";
+    home.sessionVariables.GHIDRA_DECOMPILE_SCRIPTS = "${./agents/skills/ghidra-decompile}/tools";
   };
 }

@@ -9,13 +9,13 @@ compatibility: Python 3.10+ standard library for reports and serving. Node.js 18
 
 Turn a folder of E2E tests into a readable comparison and Gherkin specification. The agent interprets code; the scripts discover declarations, validate the inventory, and render artifacts. Running the renderer alone does not extract behavior.
 
-Invoke with `/skill:e2e-spec-report /path/to/module-or-e2e-folder`.
+Invoke the `e2e-spec-report` skill with a module or e2e folder path.
 
 Resolve `SKILL_DIR` to this directory. Resolve `REPO` from the user's application checkout, not the dotfiles repository publishing this skill.
 
 ## 1. Establish scope
 
-Use the folder supplied after `/skill:e2e-spec-report`. If absent, ask for it. Read that checkout's agent instructions and test-runner configuration.
+Use the folder supplied to the skill. If absent, ask for it. Read that checkout's agent instructions and test-runner configuration.
 
 Default to source inspection without running tests, starting application services, or installing dependencies. Use a fresh OS temp directory for analysis and output unless the user selects a destination.
 
@@ -39,7 +39,7 @@ Inspect each entry file and its setup/teardown hooks. Follow every registration 
 
 Resolve aliases, title constants, nested loops, brand/device/vendor lists, licensing filters, inherited skips, conditional skips, expected failures, and environment branches. Expand each statically known variant into a separate case. Retain browser/device suite context when titles repeat.
 
-Use bounded reads and process one entry file at a time. Store substantial intermediate results in files rather than codemode state. Inspect syntax and literals; never evaluate test modules or guessed expression strings to expand cases. Test collection can execute module code too.
+Use bounded reads and process one entry file at a time. Store substantial intermediate results in files rather than tool-local state. Inspect syntax and literals; never evaluate test modules or guessed expression strings to expand cases. Test collection can execute module code too.
 
 Record unresolved expressions or registrations explicitly. Partial inventories must identify what is missing, not invent a case count.
 

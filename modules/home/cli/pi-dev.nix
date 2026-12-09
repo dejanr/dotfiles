@@ -37,7 +37,6 @@ let
 
   piDevExtensionsPkg = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pi-dev-extensions;
   piDevDs4Pkg = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pi-dev-ds4;
-  ccccPkg = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.cccc;
   piCursorProviderPkg = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pi-cursor-provider;
   piUsageBarsPkg = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pi-usage-bars;
   piExtensionsPkg = pkgs.runCommand "pi-extensions" { } ''
@@ -315,9 +314,7 @@ in
   config = mkIf cfg.enable {
     home.packages = [
       piDev
-      ccccPkg
       pkgs.beads
-      pkgs.jq
     ]
     ++ optionals pkgs.stdenv.hostPlatform.isDarwin [
       piDevDs4Pkg
@@ -327,7 +324,7 @@ in
     home.file = {
       ".pi/agent/settings.json".source = jsonFormat.generate "settings.json" settings;
       # ".pi/agent/keybindings.json".source = jsonFormat.generate "keybindings.json" keybindings;
-      ".pi/agent/AGENTS.md".source = ./pi-dev/AGENTS.md;
+      ".pi/agent/AGENTS.md".source = ./agents/AGENTS.md;
       ".pi/agent/extensions".source = piExtensionsPkg;
       ".pi/agent/skills".source = ./pi-dev/skills;
       ".pi/agent/themes/dejanr.json".source = ./pi-dev/themes/dejanr.json;

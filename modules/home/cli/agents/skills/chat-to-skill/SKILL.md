@@ -5,7 +5,7 @@ description: Convert current chat session into a reusable skill. Use when user s
 
 # Chat to Skill
 
-Transform conversation history into reusable skills — long-term memory for Claude.
+Transform conversation history into reusable Agent Skills.
 
 ## Process
 
@@ -77,7 +77,7 @@ Depending on the task type, look for:
 
 ### 4. Choose Topic (if multiple found)
 
-If dialog contains several distinct learnable patterns, use AskUserQuestion:
+If dialog contains several distinct learnable patterns, ask the user:
 
 **Question**: "I found several skill candidates. Which to create?"
 
@@ -109,7 +109,7 @@ Key learnings:
 - [Mistake to avoid]
 ```
 
-Then ask using AskUserQuestion tool:
+Then ask the user for approval:
 
 **Question**: "How does this skill proposal look?"
 
@@ -165,4 +165,4 @@ Based on user's choice, fix the specific issue:
 
 ### 9. Create Skill
 
-Use `/skill-creator` with the prepared knowledge package.
+Use the `writing-for-agents` skill with the prepared knowledge package. For shared global skills, write the skill and its supporting files under `~/.dotfiles/modules/home/cli/agents/skills/`, not the read-only `~/.agents/skills/` link. Keep harness-specific skills in their corresponding source directories.

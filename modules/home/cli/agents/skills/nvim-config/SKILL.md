@@ -32,13 +32,7 @@ nix build .#nvim --no-link
 nix run .#nvim
 ```
 
-Pi skills are managed by Nix from:
-
-```text
-modules/home/cli/pi-dev/skills/<skill-name>/SKILL.md
-```
-
-`~/.pi/agent/skills` is a read-only symlink into the built Home Manager profile.
+Shared agent skills are managed by Nix from `modules/home/cli/agents/skills/`. The installed `~/.agents/skills` is a read-only Home Manager link; edit the dotfiles source instead.
 
 ## Investigation Workflow
 

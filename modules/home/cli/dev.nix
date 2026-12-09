@@ -16,6 +16,8 @@ in
   };
 
   config = mkIf cfg.enable {
+    modules.home.cli.grok-build.enable = mkDefault true;
+
     home.file = {
       "npmrc" = {
         text = ''
@@ -67,7 +69,6 @@ in
 
       # AI and coding assistants
       claude-code
-      grok-build
       antigravity-cli
       mermaid-cli
 

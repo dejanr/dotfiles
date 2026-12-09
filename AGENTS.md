@@ -78,10 +78,18 @@ Pi (coding agent, [pi.dev](https://pi.dev)) configuration lives in `modules/home
 
 ### Skills
 
-- `modules/home/cli/pi-dev/skills/` - All available skills
-- `modules/home/cli/pi-dev/skills/pi-dev-upgrade/SKILL.md` - Upgrade pi-dev itself
-- `modules/home/cli/pi-dev/skills/github/SKILL.md` - GitHub CLI interactions
-- `modules/home/cli/pi-dev/skills/improve-skill/SKILL.md` - Improve skills from sessions
+- `modules/home/cli/agents/AGENTS.md` - Shared global agent instructions
+- `modules/home/cli/agents/skills/` - Portable skills installed at `~/.agents/skills/` for Pi and Grok
+- `modules/home/cli/pi-dev/skills/` - Pi-specific skills, including `pi-dev-upgrade`
+- `modules/home/cli/agents/skills/github/SKILL.md` - GitHub CLI interactions
+- `modules/home/cli/agents/skills/improve-skill/SKILL.md` - Improve skills from sessions
+
+## Grok Build Configuration
+
+- `modules/home/cli/grok-build.nix` - Grok Home Manager module and managed defaults
+- `overlays/90-apps/grok-build.nix` - Pinned Grok Build package
+- `docs/grok-build-integration.md` - Shared agent architecture and integration plan
+- Edit shared skills in the dotfiles source, not the read-only Home Manager links.
 
 ### Other
 

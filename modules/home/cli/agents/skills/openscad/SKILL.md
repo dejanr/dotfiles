@@ -24,19 +24,9 @@ openscad --version
 
 This skill provides several tools in the `tools/` directory:
 
-### Tool Location (Pi environment)
+### Tool Location
 
-If `./tools/...` fails, the tools live in the dotfiles repo:
-
-```
-/home/dejanr/.dotfiles/modules/home/cli/pi-dev/skills/openscad/tools
-```
-
-Use the full path or locate them with:
-
-```bash
-find /home/dejanr/.dotfiles -path "*skills/openscad/tools"
-```
+Resolve `./tools/...` relative to the directory containing this SKILL.md. The installed tools are also available at `~/.agents/skills/openscad/tools`.
 
 On Nix systems, `/bin/bash` might not exist. If you see a “bad interpreter” error, run the scripts via:
 

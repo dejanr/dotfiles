@@ -25,6 +25,7 @@
     exclude = [
       "config.nix"
       ./cli/nixvim
+      ./cli/agents
       ./cli/pi-dev/extensions
       ./cli/pi-dev/nix
       ./cli/pi-dev/prompts

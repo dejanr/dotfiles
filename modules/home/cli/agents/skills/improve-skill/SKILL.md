@@ -5,25 +5,22 @@ description: "Analyze coding agent session transcripts to improve existing skill
 
 # Improve Skill
 
-This skill helps analyze coding agent sessions to improve or create skills. It works with Claude Code, Pi, and Codex session files.
-
-## Quick Start
-
-Extract the current session and generate an improvement prompt:
-
-```bash
-# Auto-detect agent and extract current session
-./scripts/extract-session.js
-```
+This skill helps analyze coding agent sessions to improve or create skills. It works with Claude Code, Pi, and Codex session files, or exported Grok transcripts.
 
 ## Session Extraction
 
-The `extract-session.js` script finds and parses session files from any of the three agents:
+Confirm the intended session and harness before extracting its transcript.
+
+For Grok, identify the session and export it:
 
 ```bash
-# Auto-detect (uses most recent session for current working directory)
-./scripts/extract-session.js
+grok sessions list
+grok export <session-id> > /tmp/session-transcript.txt
+```
 
+For Claude Code, Pi, and Codex, use the extraction script relative to this skill directory. Select the agent explicitly when multiple harnesses have sessions in the same project.
+
+```bash
 # Specify agent type
 ./scripts/extract-session.js --agent claude
 ./scripts/extract-session.js --agent pi
@@ -45,15 +42,13 @@ The `extract-session.js` script finds and parses session files from any of the t
 
 When asked to improve a skill based on a session:
 
-1. **Extract the session transcript:**
-   ```bash
-   ./scripts/extract-session.js > /tmp/session-transcript.txt
-   ```
+1. **Extract the session transcript** using the appropriate method above. Save it to `/tmp/session-transcript.txt`.
 
 2. **Find the existing skill** in one of these locations:
-   - `~/.codex/skills/<skill-name>/SKILL.md`
-   - `~/.claude/skills/<skill-name>/SKILL.md`
-   - `~/.pi/agent/skills/<skill-name>/SKILL.md`
+   - Shared: `~/.dotfiles/modules/home/cli/agents/skills/` (search nested directories).
+   - Harness-specific: the corresponding source directory or the active harness's discovered skill path.
+
+   Edit the dotfiles source, not the read-only Home Manager links.
 
 3. **Generate an improvement prompt** for a new session:
 
@@ -91,10 +86,7 @@ Write the improved skill back to the same location.
 
 When asked to create a new skill from a session:
 
-1. **Extract the session transcript:**
-   ```bash
-   ./scripts/extract-session.js > /tmp/session-transcript.txt
-   ```
+1. **Extract the session transcript** using the appropriate method above. Save it to `/tmp/session-transcript.txt`.
 
 2. **Generate a creation prompt** for a new session:
 
@@ -115,7 +107,7 @@ Create a new skill that captures:
 3. Common pitfalls and how to avoid them
 4. Example usage for typical scenarios
 
-Write the skill to: ~/.codex/skills/<skill-name>/SKILL.md
+Write the skill to the shared dotfiles source ~/.dotfiles/modules/home/cli/agents/skills/<skill-name>/SKILL.md, unless it requires a harness-specific location.
 
 Use this format:
 ---

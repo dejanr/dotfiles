@@ -24,7 +24,7 @@ Profile state stays writable and is not managed by Home Manager. On Ultra, set
 Chrome's [user-data directory documentation](https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md)
 describes the `--user-data-dir` isolation used here. The launchers leave the browser
 sandbox enabled and do not expose remote debugging. For browser automation and
-debugging, use the [Pi web-browser skill](../modules/home/cli/pi-dev/skills/web-browser/SKILL.md),
+debugging, use the [Pi web-browser skill](../modules/home/cli/agents/skills/web-browser/SKILL.md),
 which runs a separate Chrome profile.
 
 `checks.x86_64-linux.chrome-profiles` verifies launcher routing, URL argument

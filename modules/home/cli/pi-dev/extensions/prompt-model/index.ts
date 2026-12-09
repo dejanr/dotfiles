@@ -36,9 +36,7 @@
  * - ~/.pi/agent/prompts/**\/*.md (global, recursive)
  * - <cwd>/.pi/prompts/**\/*.md (project-local, recursive)
  *
- * Skill locations (checked in order):
- * - <cwd>/.pi/skills/{name}/SKILL.md (project)
- * - ~/.pi/agent/skills/{name}/SKILL.md (user)
+ * Skills are resolved by name from Pi's loaded skill inventory.
  *
  * Example prompt file (e.g., ~/.pi/agent/prompts/debug-python.md):
  * ```markdown
@@ -177,21 +175,6 @@ function substituteArgs(content: string, args: string[]): string {
 	result = result.replace(/\$@/g, allArgs);
 
 	return result;
-}
-
-/**
- * Resolve skill path from name. Checks project first, then user.
- */
-function resolveSkillPath(skillName: string, cwd: string): string | undefined {
-	// Project skills first
-	const projectPath = resolve(cwd, ".pi", "skills", skillName, "SKILL.md");
-	if (existsSync(projectPath)) return projectPath;
-
-	// Fall back to user skills
-	const userPath = join(homedir(), ".pi", "agent", "skills", skillName, "SKILL.md");
-	if (existsSync(userPath)) return userPath;
-
-	return undefined;
 }
 
 /**
@@ -378,7 +361,7 @@ export default function promptModelExtension(pi: ExtensionAPI) {
 	let prompts = new Map<string, PromptWithModel>();
 	let previousModel: Model<any> | undefined;
 	let previousThinking: ThinkingLevel | undefined;
-	let pendingSkill: { name: string; cwd: string } | undefined;
+	let pendingSkill: string | undefined;
 	
 	// Register custom message renderer for skill-loaded messages
 	pi.registerMessageRenderer<SkillLoadedDetails>("skill-loaded", renderSkillLoaded);
@@ -461,10 +444,10 @@ export default function promptModelExtension(pi: ExtensionAPI) {
 			return;
 		}
 
-		const { name: skillName, cwd } = pendingSkill;
+		const skillName = pendingSkill;
 		pendingSkill = undefined;
 
-		const skillPath = resolveSkillPath(skillName, cwd);
+		const skillPath = event.systemPromptOptions.skills.find((skill) => skill.name === skillName)?.filePath;
 		if (!skillPath) {
 			ctx.ui.notify(`Skill "${skillName}" not found`, "error");
 			return;
@@ -575,7 +558,7 @@ export default function promptModelExtension(pi: ExtensionAPI) {
 
 				// Set pending skill for before_agent_start handler
 				if (currentPrompt.skill) {
-					pendingSkill = { name: currentPrompt.skill, cwd: ctx.cwd };
+					pendingSkill = currentPrompt.skill;
 				}
 
 				// Expand the template with arguments
