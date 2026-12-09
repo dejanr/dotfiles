@@ -112,7 +112,6 @@ def render(data):
         direnv_status(cwd) if local else "",
         model,
         f"{context}% ctx" if isinstance(context, int) and not isinstance(context, bool) else "",
-        topic,
     ]
     return " │ ".join(part for part in parts if part)
 

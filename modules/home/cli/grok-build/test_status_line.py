@@ -49,12 +49,12 @@ class StatusLineTest(unittest.TestCase):
             "model": {"display_name": "Grok"}, "context_window": {"used_percentage": 0},
         }
         self.assertEqual(
-            self.render(**fixture), "project │ feature │ direnv ✗ │ Grok │ 0% ctx │ Worktree title",
+            self.render(**fixture), "project │ feature │ direnv ✗ │ Grok │ 0% ctx",
         )
         self.command("direnv", "allow")
         self.assertEqual(
             self.render(**fixture, session_name="Renamed\n\x1b title"),
-            "project │ feature │ direnv ✓ │ Grok │ 0% ctx │ Renamed title",
+            "project │ feature │ direnv ✓ │ Grok │ 0% ctx",
         )
         self.assertFalse((self.project / "envrc-ran").exists())
         self.assertEqual(self.render(), "")
