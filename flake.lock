@@ -2019,11 +2019,11 @@
     "pi-dev": {
       "flake": false,
       "locked": {
-        "lastModified": 1796574403,
-        "narHash": "sha256-gfZq1EJJy266ls9x87HvrmVzEFeXCm1vxZgmZ9bpOag=",
+        "lastModified": 1796857167,
+        "narHash": "sha256-t4dy/Ub6Jmk0PRWA6VzQ1bCQMhC1bwxJYRvvF4Zg+1M=",
         "owner": "earendil-works",
         "repo": "pi",
-        "rev": "38884a82562f5dade0a86ba838e3c6c32c440462",
+        "rev": "cf4351b2c220fdddc95cb2f3ab23f7dda68bfd8f",
         "type": "github"
       },
       "original": {

@@ -7,7 +7,7 @@ let
   version = packageJson.version;
   releaseSource = pkgs.fetchzip {
     url = "https://github.com/earendil-works/pi/releases/download/v${version}/pi-${version}-source.tar.gz";
-    hash = "sha256-hv02PumxksrNBKKB7Vw0ysekn5tEwwSBplVPTTwdi2g=";
+    hash = "sha256-Txev7CajUZAQXhNa2n3nJ/L6ZcrpquqQvvmrzl0h5ro=";
   };
 in
 pkgs.buildNpmPackage (finalAttrs: {
@@ -21,7 +21,7 @@ pkgs.buildNpmPackage (finalAttrs: {
     ./selection-padding.patch
   ];
 
-  npmDepsHash = "sha256-x0Xt49WRUeMpDuT/tnoFdj7Vc6oQqExXVEYILZxi0DM=";
+  npmDepsHash = "sha256-2UCBDwDKauoDRtC9d2RieJQB4vBBOmf8jEuD5QaFK4k=";
   npmDepsFetcherVersion = 2;
 
   nodejs = pkgs.nodejs_24;
@@ -96,7 +96,9 @@ pkgs.buildNpmPackage (finalAttrs: {
 
     cp -r packages $out/lib/pi-dev/
     cp -r node_modules $out/lib/pi-dev/
-    rm "$out/lib/pi-dev/node_modules/p2" "$out/lib/pi-dev/node_modules/@earendil-works/"{p3,p4}
+    for link in "$out/lib/pi-dev/node_modules/"* "$out/lib/pi-dev/node_modules/@earendil-works/"*; do
+      [ -L "$link" ] && [ ! -e "$link" ] && rm "$link"
+    done
     cp package.json $out/lib/pi-dev/
 
     mkdir -p $out/bin
