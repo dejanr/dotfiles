@@ -43,6 +43,7 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     install -Dm755 "$src" "$out/bin/agent-host"
     ln -s agent-host "$out/bin/grok"
+    ln -s agent-host "$out/bin/g"
     runHook postInstall
   '';
 

@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -7,6 +8,7 @@
 
 let
   cfg = config.modules.home.cli.grok-build;
+  drawMcp = inputs.draw.packages.${pkgs.stdenv.hostPlatform.system}.draw-mcp;
   tomlFormat = pkgs.formats.toml { };
   statusLine = pkgs.writeShellApplication {
     name = "grok-status-line";
@@ -38,6 +40,10 @@ in
       models.default_reasoning_effort = lib.mkDefault "high";
       session.load_envrc = lib.mkDefault true;
       features.auto_title_border = lib.mkDefault true;
+      features.terminal_theme = lib.mkDefault true;
+      ui.permission_mode = lib.mkDefault "always-approve";
+      ui.theme = lib.mkDefault "terminal";
+      ui.compact_mode = lib.mkDefault true;
       ui.notifications = {
         progress_bar = lib.mkDefault true;
         title.enabled = lib.mkDefault true;
@@ -49,6 +55,9 @@ in
       };
       compat.claude.hooks = lib.mkDefault false;
       compat.cursor.hooks = lib.mkDefault false;
+    }
+    // lib.optionalAttrs config.modules.apps.draw.enable {
+      mcp_servers.draw.command = lib.getExe' drawMcp "draw-mcp";
     };
 
     home.packages = [
@@ -59,7 +68,12 @@ in
 
     home.file = {
       ".grok/AGENTS.md".source = ./agents/AGENTS.md;
-      ".grok/managed_config.toml".source = tomlFormat.generate "grok-managed-config.toml" cfg.settings;
+      # Grok's deployment sync replaces ~/.grok/managed_config.toml, and
+      # config.toml outranks it. Own the user file instead.
+      ".grok/config.toml" = {
+        force = true;
+        source = tomlFormat.generate "grok-config.toml" cfg.settings;
+      };
     };
   };
 }
