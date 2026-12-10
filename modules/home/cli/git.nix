@@ -45,10 +45,21 @@ in
         line-numbers-right-format = "│ ";
       };
     };
+    home.shellAliases.gb = "git branches";
+
     programs.git = {
       enable = true;
       lfs.enable = true;
       settings = {
+        alias.branches = ''
+          !f() {
+            if [ "$#" -eq 0 ]; then
+              LESSUTFCHARDEF="''${LESSUTFCHARDEF:+$LESSUTFCHARDEF,}F418:p" git branch --format='%(if)%(HEAD)%(then)%(color:bold green)* %(refname:lstrip=2)%(color:reset)%(else)%(if)%(worktreepath)%(then)%(color:cyan) %(refname:lstrip=2)%(color:reset)%(else)  %(refname:lstrip=2)%(end)%(end)'
+            else
+              git branch "$@"
+            fi
+          }; f
+        '';
         user = {
           name = "Dejan Ranisavljevic";
           email = "dejan@ranisavljevic.com";
