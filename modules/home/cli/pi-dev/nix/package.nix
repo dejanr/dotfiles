@@ -57,17 +57,32 @@ pkgs.buildNpmPackage (finalAttrs: {
 
   npmBuildScript = "build";
 
-  postFixup = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-    wrapProgram $out/bin/pi --set-default PI_CLIPBOARD_OSC52 1 --prefix PATH : ${
+  postFixup = ''
+    wrapProgram $out/bin/pi --set-default PI_CLIPBOARD_OSC52 1 ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux "--prefix PATH : ${
       pkgs.lib.makeBinPath [
         pkgs.wl-clipboard
         pkgs.xclip
         pkgs.xsel
       ]
-    }
+    }"}
   '';
 
-  passthru.tests = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  passthru.tests = {
+    clipboard-forwarding = pkgs.runCommand "pi-dev-clipboard-forwarding-test" { } ''
+      unset PI_CLIPBOARD_OSC52 SSH_CONNECTION SSH_CLIENT MOSH_CONNECTION
+      export PI_CODING_AGENT_DIR="$TMPDIR/agent"
+      export PI_OFFLINE=1
+      ${finalAttrs.finalPackage}/bin/pi --no-session --no-extensions --extension ${pkgs.writeText "clipboard-forwarding.ts" ''
+        export default function (pi) {
+          pi.on("session_start", () => {
+            process.exit(process.env.PI_CLIPBOARD_OSC52 === "1" ? 0 : 1);
+          });
+        }
+      ''} -p "clipboard forwarding probe"
+      touch "$out"
+    '';
+  }
+  // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
     selection-copy =
       pkgs.runCommand "pi-dev-selection-copy-test" { nativeBuildInputs = [ pkgs.nodejs_24 ]; }
         ''
