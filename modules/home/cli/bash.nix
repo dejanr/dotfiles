@@ -103,7 +103,6 @@ in
         gp = "git push";
         gc = "git commit";
         gca = "git commit -a";
-        gco = "git checkout";
         gbda = "git branch --merged main | grep -v main | xargs -r git branch -d";
         gs = "clear;git status -sb";
         grm = "git status | grep deleted | awk '{print $3}' | xargs git rm";

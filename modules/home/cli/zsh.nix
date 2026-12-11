@@ -210,7 +210,6 @@ in
         gp = "git push";
         gc = "git commit";
         gca = "git commit -a";
-        gco = "git checkout";
         gbda = "git checkout develop && git branch --merged develop | grep -vE '(^\\*| develop$| master$| main$)' | xargs -r git branch -d";
         gs = "clear; git rev-parse --git-dir >/dev/null 2>&1 && git status -sb";
         grm = "git status | grep deleted | awk '{print $3}' | xargs git rm";

@@ -8,6 +8,24 @@
 with lib;
 let
   cfg = config.modules.home.cli.git;
+  checkoutFunction = ''
+    unalias gco 2>/dev/null || true
+    gco() {
+      local ref worktree
+      if [ "$#" -eq 1 ] && [ "''${1#-}" = "$1" ]; then
+        ref="refs/heads/$1"
+        if git show-ref --verify --quiet "$ref" 2>/dev/null &&
+           [ "$(git symbolic-ref --quiet HEAD)" != "$ref" ]; then
+          worktree=$(git for-each-ref --format='%(worktreepath)' "$ref") || return
+          if [ -n "$worktree" ]; then
+            builtin cd -- "$worktree"
+            return
+          fi
+        fi
+      fi
+      git checkout "$@"
+    }
+  '';
   localFileCommand =
     action:
     pkgs.writeShellApplication {
@@ -47,6 +65,18 @@ in
     };
     home.shellAliases.gb = "git branches";
 
+    programs.zsh.initContent = mkIf config.programs.zsh.enable (
+      mkAfter (
+        checkoutFunction
+        + ''
+          if (( $+functions[compdef] )); then
+            compdef _git gco=git-checkout
+          fi
+        ''
+      )
+    );
+    programs.bash.bashrcExtra = mkIf config.programs.bash.enable (mkAfter checkoutFunction);
+
     programs.git = {
       enable = true;
       lfs.enable = true;
@@ -54,7 +84,7 @@ in
         alias.branches = ''
           !f() {
             if [ "$#" -eq 0 ]; then
-              LESSUTFCHARDEF="''${LESSUTFCHARDEF:+$LESSUTFCHARDEF,}F418:p" git branch --format='%(if)%(HEAD)%(then)%(color:bold green)* %(refname:lstrip=2)%(color:reset)%(else)%(if)%(worktreepath)%(then)%(color:cyan) %(refname:lstrip=2)%(color:reset)%(else)  %(refname:lstrip=2)%(end)%(end)'
+              LESSUTFCHARDEF="''${LESSUTFCHARDEF:+$LESSUTFCHARDEF,}F418:p" git branch --format='%(if)%(HEAD)%(then)%(color:bold green)* %(refname:lstrip=2)%(color:reset)%(else)%(if)%(worktreepath)%(then)%(color:white) %(refname:lstrip=2)%(color:reset)%(else)  %(refname:lstrip=2)%(end)%(end)'
             else
               git branch "$@"
             fi
