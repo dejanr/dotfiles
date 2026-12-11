@@ -36,11 +36,20 @@ in
 cursor-cli.overrideAttrs (old: {
   inherit version;
   src = sources.${stdenv.hostPlatform.system};
-  postInstall = (old.postInstall or "") + ''
-    substituteInPlace "$out/share/cursor-agent/cursor-agent" \
-      --replace-fail '"$SCRIPT_DIR/index.js" "$@"' '"$SCRIPT_DIR/index.js" --disable-auto-update "$@"'
-    ln -s cursor-agent "$out/bin/agent"
-  '';
+  postInstall =
+    (old.postInstall or "")
+    + ''
+      substituteInPlace "$out/share/cursor-agent/cursor-agent" \
+        --replace-fail '"$SCRIPT_DIR/index.js" "$@"' '"$SCRIPT_DIR/index.js" --disable-auto-update "$@"'
+      ln -s cursor-agent "$out/bin/agent"
+    ''
+    + lib.optionalString stdenv.hostPlatform.isDarwin ''
+      substituteInPlace "$out/share/cursor-agent/cursor-agent" \
+        --replace-fail 'set -euo pipefail' 'set -euo pipefail
+      if [ "''${NODE_OPTIONS:-}" = "--use-openssl-ca" ]; then
+        unset NODE_OPTIONS
+      fi'
+    '';
   passthru = builtins.removeAttrs (old.passthru or { }) [ "updateScript" ] // {
     inherit sources;
   };
