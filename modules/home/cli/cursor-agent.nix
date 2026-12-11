@@ -56,6 +56,8 @@ in
       display.showThinkingBlocks = lib.mkDefault true;
       hints = lib.mkDefault false;
       approvalMode = lib.mkDefault "unrestricted";
+      attribution.attributeCommitsToAgent = lib.mkDefault false;
+      attribution.attributePRsToAgent = lib.mkDefault false;
       hasChangedDefaultModel = lib.mkDefault true;
       selectedModel = lib.mkDefault {
         modelId = "claude-opus-5-5";
