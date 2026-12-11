@@ -17,6 +17,7 @@ in
 
   config = mkIf cfg.enable {
     modules.home.cli.grok-build.enable = mkDefault true;
+    modules.home.cli.cursor-agent.enable = mkDefault true;
     modules.home.cli.antigravity.enable = mkDefault true;
 
     home.file = {

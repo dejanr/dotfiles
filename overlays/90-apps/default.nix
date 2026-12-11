@@ -121,6 +121,7 @@ in
   pulumi = super.callPackage ./pulumi { };
   opencode = super.callPackage ./opencode { };
   grok-build = super.callPackage ./grok-build.nix { };
+  cursor-cli = super.callPackage ./cursor-cli.nix { inherit (super) cursor-cli; };
   rift = super.callPackage ./rift { };
   meshcommander = super.callPackage ./meshcommander { };
   microsoft-rush = super.callPackage ./microsoft-rush { };
