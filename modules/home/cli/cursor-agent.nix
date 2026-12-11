@@ -65,7 +65,7 @@ in
           }
           {
             id = "effort";
-            value = "high";
+            value = "medium";
           }
           {
             id = "fast";
