@@ -8,24 +8,7 @@
 with lib;
 let
   cfg = config.modules.home.cli.git;
-  checkoutFunction = ''
-    unalias gco 2>/dev/null || true
-    gco() {
-      local ref worktree
-      if [ "$#" -eq 1 ] && [ "''${1#-}" = "$1" ]; then
-        ref="refs/heads/$1"
-        if git show-ref --verify --quiet "$ref" 2>/dev/null &&
-           [ "$(git symbolic-ref --quiet HEAD)" != "$ref" ]; then
-          worktree=$(git for-each-ref --format='%(worktreepath)' "$ref") || return
-          if [ -n "$worktree" ]; then
-            builtin cd -- "$worktree"
-            return
-          fi
-        fi
-      fi
-      git checkout "$@"
-    }
-  '';
+  checkoutFunction = builtins.readFile ../../../scripts/git-checkout.sh;
   localFileCommand =
     action:
     pkgs.writeShellApplication {
@@ -47,6 +30,7 @@ in
   };
   config = mkIf cfg.enable {
     home.packages = [
+      pkgs.fzf
       (localFileCommand "ignore")
       (localFileCommand "restore")
       (localFileCommand "show")
@@ -69,9 +53,37 @@ in
       mkAfter (
         checkoutFunction
         + ''
+          _gco_tab() {
+            local -a tokens
+            local query branches selected
+            if [[ -z $RBUFFER && $BUFFER == 'gco '* ]]; then
+              tokens=("''${(@z)BUFFER}")
+              query=''${tokens[2]-}
+              query=''${(Q)query}
+              if (( $#tokens <= 2 )) && [[ $query != -* ]]; then
+                branches=$(_gco_branches "$query") || return
+                zle -I
+                if selected=$(_gco_pick_branch "$query" "$branches" --no-select-1); then
+                  BUFFER="gco ''${(q)selected}"
+                  CURSOR=$#BUFFER
+                  zle accept-line
+                else
+                  zle reset-prompt
+                fi
+                return
+              fi
+            fi
+            if (( $+widgets[fzf-completion] )); then
+              zle fzf-completion
+            else
+              zle expand-or-complete
+            fi
+          }
           if (( $+functions[compdef] )); then
             compdef _git gco=git-checkout
           fi
+          zle -N _gco_tab
+          bindkey '^I' _gco_tab
         ''
       )
     );

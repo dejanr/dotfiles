@@ -1,5 +1,13 @@
 # Maintenance scripts
 
+## Fuzzy Git checkout
+
+`gco` opens an fzf picker for local branches only.
+Type `gco <partial-name>` to start with a fuzzy query; a single match is selected automatically. Use `gco origin/<partial-name>` to search remote-tracking branches from `origin` instead.
+In Zsh, `gco <partial-name>` followed by Tab opens the picker; Enter selects the branch and executes checkout immediately. Escape cancels without changing the command line.
+
+Exact refs, paths, and checkout options keep their normal Git behavior. Selecting a branch already checked out in another worktree changes to that directory instead. Checking out a remote-tracking ref directly detaches HEAD; use `gco --track origin/<branch>` to create a local tracking branch. In non-interactive shells, `gco` never opens the picker.
+
 ## Temporarily hide local files
 
 Pass files or directories to `git-local-ignore`, then pass the same paths to
