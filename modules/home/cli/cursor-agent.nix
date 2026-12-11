@@ -55,6 +55,7 @@ in
       editor.vimMode = lib.mkDefault true;
       display.showThinkingBlocks = lib.mkDefault true;
       hints = lib.mkDefault false;
+      approvalMode = lib.mkDefault "unrestricted";
       hasChangedDefaultModel = lib.mkDefault true;
       selectedModel = lib.mkDefault {
         modelId = "claude-opus-5-5";
