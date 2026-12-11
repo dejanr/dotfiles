@@ -55,6 +55,24 @@ in
       editor.vimMode = lib.mkDefault true;
       display.showThinkingBlocks = lib.mkDefault true;
       hints = lib.mkDefault false;
+      hasChangedDefaultModel = lib.mkDefault true;
+      selectedModel = lib.mkDefault {
+        modelId = "claude-opus-5-5";
+        parameters = [
+          {
+            id = "context";
+            value = "300k";
+          }
+          {
+            id = "effort";
+            value = "high";
+          }
+          {
+            id = "fast";
+            value = "false";
+          }
+        ];
+      };
     };
 
     home.packages = [ pkgs.cursor-cli ];
