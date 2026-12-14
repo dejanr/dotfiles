@@ -24,6 +24,12 @@ let
         url = cfg.mcp.excalidrawz.url;
         description = "Draw and edit diagrams in the running ExcalidrawZ app.";
       };
+    }
+    // optionalAttrs cfg.mcp.radius.enable {
+      radius = {
+        url = "https://radius.pi.dev/mcp";
+        auth.provider = "radius";
+      };
     };
 
   pi-dev-src = inputs.pi-dev;
@@ -276,6 +282,8 @@ in
         description = "Streamable HTTP endpoint of the running ExcalidrawZ app.";
       };
     };
+
+    mcp.radius.enable = mkEnableOption "Radius MCP using Pi's Radius login";
 
     providers.tenstorrent.enable = mkEnableOption "Tenstorrent models for pi-dev";
     providers.aiand.enable = mkEnableOption "ai& models for pi-dev";
