@@ -93,7 +93,7 @@ in
       enable = true;
       lfs.enable = true;
       settings = {
-        alias.branches = ''
+        alias.branches = removeSuffix "\n" ''
           !f() {
             if [ "$#" -eq 0 ]; then
               LESSUTFCHARDEF="''${LESSUTFCHARDEF:+$LESSUTFCHARDEF,}F418:p" git branch --format='%(if)%(HEAD)%(then)%(color:bold green)* %(refname:lstrip=2)%(color:reset)%(else)%(if)%(worktreepath)%(then)%(color:white) %(refname:lstrip=2)%(color:reset)%(else)  %(refname:lstrip=2)%(end)%(end)'
