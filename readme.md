@@ -1,87 +1,95 @@
 # Dotfiles
 
-- [CI bootstrap: Attic and GitHub runners](docs/nix-ci.md)
+Nix configurations for NixOS and nix-darwin hosts.
+
+Read [CI bootstrap: Attic and GitHub runners](docs/nix-ci.md) for the CI setup.
 
 ## Secrets
 
-Create new ssh key:
+Agenix manages the secrets.
+
+### Create an SSH key
 
 ```bash
 ssh-keygen -t ed25519 -C dejan@ranisavljevic.com
 ```
 
-Secrets are managed with agenix.
-Create agenix identity key:
+### Create the agenix identity key
+
+Agenix reads its identity key from `~/.ssh/agenix`. Copy the SSH key to that path:
 
 ```bash
 mkdir -p ~/.ssh
 cp ~/.ssh/id_ed25519 ~/.ssh/agenix
 ```
 
-To see age public key use:
+### Show the age public key
 
 ```bash
 nix-shell -p ssh-to-age --run "ssh-to-age -i ~/.ssh/id_ed25519.pub"
 ```
 
-To create or edit a secret:
+### Create or edit a secret
 
 ```bash
 cd secrets
 agenix -i ~/.ssh/agenix -e secret_name.age
 ```
 
-When adding a new host key to secrets/secrets.nix, re-encrypt all secrets:
+### Add a host key
+
+When you add a host key to `secrets/secrets.nix`, encrypt all secrets again:
 
 ```bash
 agenix -r
 ```
 
-## Rebuild
+## Rebuild the system
 
-To rebuild and switch to new build:
+To rebuild and switch to the new generation:
 
 ```bash
 sudo nixos-rebuild switch --flake .#
 ```
 
-## VM Build
+## Test in a VM
 
-We can build and test our nixos environment inside virtual machine.
+Build and test the NixOS configuration in a virtual machine.
+
+Build the VM:
 
 ```bash
-nix build  ./#nixosConfigurations.vm.config.system.build.vm
+nix build ./#nixosConfigurations.vm.config.system.build.vm
 ```
 
-Start virtual machine with:
+Start the VM:
 
 ```bash
 ./result/bin/run-nixos-vm
 ```
 
-To be able to connect via SSH, we have to forward port 2222 to 22:
+To connect over SSH, forward port 2222 on the host to port 22 in the VM:
 
 ```bash
 QEMU_NET_OPTS="hostfwd=tcp::2222-:22" ./result/bin/run-nixos-vm
 ```
 
-Now we can ssh to the vm:
+Then connect:
 
 ```bash
 ssh -p 2222 nixos@localhost
 ```
 
-## Darwin Rebuild
+## Rebuild on macOS
 
 ```bash
 nix --extra-experimental-features "nix-command flakes" run nix-darwin -- switch --flake .#
 ```
 
-## Remote Host Rebuild
+## Rebuild a remote host
 
-To rebuild on remote host use --target-host, e.g:
+Use `--target-host` to rebuild a remote host:
 
 ```bash
 nixos-rebuild switch --flake .#m910q1 --target-host 192.168.1.111
 ```
-
