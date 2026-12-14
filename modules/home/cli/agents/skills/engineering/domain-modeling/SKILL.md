@@ -43,6 +43,8 @@ Create context files lazily when the first term is resolved. Use the configured 
 
 ## During the session
 
+When writing glossary definitions or ADR prose, apply [ste-writing](../../productivity/ste-writing/SKILL.md) in STE-flavored mode. Preserve canonical terms and the reasons behind each trade-off.
+
 ### Challenge against the glossary
 
 When the user uses a term that conflicts with the existing language in `CONTEXT.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is it?"

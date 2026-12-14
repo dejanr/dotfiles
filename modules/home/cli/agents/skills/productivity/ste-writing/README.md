@@ -15,7 +15,7 @@ STE removes voice on purpose.
 
 ## Install
 
-Home Manager installs the skill at `~/.agents/skills/ste-writing`.
+Home Manager installs the skill at `~/.agents/skills/productivity/ste-writing`.
 After rebuilding, start a new agent session.
 The linter needs Python 3.
 There are no other dependencies.

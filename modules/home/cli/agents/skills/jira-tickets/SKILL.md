@@ -46,6 +46,8 @@ Use a short, outcome-focused title and English unless the user asks otherwise. F
 - **Out of scope:** a list of explicit exclusions.
 - **Open questions:** actual unresolved decisions, not placeholder questions.
 
+Apply [ste-writing](../productivity/ste-writing/SKILL.md) in STE-flavored mode to new or revised English prose before showing the draft for approval. Keep the project's terminology, template text, and checklist rows intact.
+
 Paragraphs explain; lists enumerate. Keep explanatory sections as paragraphs rather than wrapping every paragraph in a bullet. A qualification below a coverage list belongs in a paragraph when it is not another coverage item.
 
 Preserve required checklist rows, resetting copied completion states to unchecked. Reuse the template's structure, not its stakeholder mentions, assignments, completed work, or unrelated examples. Include every proposed checklist row in the draft shown to the user. If applicability is unclear, ask rather than silently dropping rows or marking them complete.

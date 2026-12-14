@@ -16,7 +16,9 @@ Read the configured issue tracker and triage labels. If missing, tell the user t
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply `ready-for-agent` only where the configured triage roles apply. Follow the tracker's publication approval rules.
+3. Write the spec using the template below. Apply [ste-writing](../../productivity/ste-writing/SKILL.md) in STE-flavored mode to the prose. Preserve project terms, the user-story format, and the agreed decisions.
+
+4. Publish the spec to the project issue tracker. Apply `ready-for-agent` only where the configured triage roles apply. Follow the tracker's publication approval rules.
 
 <spec-template>
 

@@ -59,13 +59,13 @@ Resolve `scripts/ste-lint.py` relative to this skill's directory. It checks the 
 Lint a file:
 
 ```
-python3 ~/.agents/skills/ste-writing/scripts/ste-lint.py your-draft.md
+python3 ~/.agents/skills/productivity/ste-writing/scripts/ste-lint.py your-draft.md
 ```
 
 Lint from a pipe:
 
 ```
-python3 ~/.agents/skills/ste-writing/scripts/ste-lint.py < draft.md
+python3 ~/.agents/skills/productivity/ste-writing/scripts/ste-lint.py < draft.md
 ```
 
 Piped input prints full JSON: per-check counts, per-100-word rates, the longest sentence, and sample hits. File arguments print one summary line per file and accept globs.

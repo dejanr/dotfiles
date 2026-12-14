@@ -66,6 +66,8 @@ Offer **multi-context** (a root `CONTEXT-MAP.md` pointing to per-context `CONTEX
 
 ### 3. Confirm and edit
 
+Apply [ste-writing](../../productivity/ste-writing/SKILL.md) in STE-flavored mode to new explanatory prose in the configuration files and the team instruction block. Keep template headings, commands, paths, and exact tracker values intact.
+
 Show the user a draft of:
 
 - The chosen configuration directory and the contents of `issue-tracker.md`, `domain.md` and `triage-labels.md` (the last only when `triage` is installed).
