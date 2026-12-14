@@ -7,7 +7,7 @@ let
   version = packageJson.version;
   releaseSource = pkgs.fetchzip {
     url = "https://github.com/earendil-works/pi/releases/download/v${version}/pi-${version}-source.tar.gz";
-    hash = "sha256-Txev7CajUZAQXhNa2n3nJ/L6ZcrpquqQvvmrzl0h5ro=";
+    hash = "sha256-Mg5afKCL+RpTVOWDB+NIR8U8mH9uaX31sa6fTwMfd4E=";
   };
 in
 pkgs.buildNpmPackage (finalAttrs: {
@@ -21,7 +21,7 @@ pkgs.buildNpmPackage (finalAttrs: {
     ./selection-padding.patch
   ];
 
-  npmDepsHash = "sha256-2UCBDwDKauoDRtC9d2RieJQB4vBBOmf8jEuD5QaFK4k=";
+  npmDepsHash = "sha256-4eCwgcMUAJ8nGeG+WJ0c3kbBzjQLMN7maexnswCbJYM=";
   npmDepsFetcherVersion = 2;
 
   nodejs = pkgs.nodejs_24;
