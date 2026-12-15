@@ -1,7 +1,6 @@
 # ste-writing
 
-An agent skill that rewrites prose into ASD-STE100 Simplified Technical English.
-Imported from [1fc0nfig/ste-writing](https://github.com/1fc0nfig/ste-writing/tree/7b4219228c978e80a708503362781d1fc2b3f823).
+An agent skill that applies ASD-STE100 Simplified Technical English rules to technical prose.
 
 The aerospace industry published a controlled language in 1986 to make maintenance manuals clear to every reader.
 The method is a fixed dictionary, one meaning for each word, active voice, and a maximum sentence length.
@@ -32,17 +31,18 @@ remove the slop from this pull-request description
 
 ## Modes
 
-| Mode | For | Behavior |
-|---|---|---|
-| strict | procedures, runbooks, safety text, error messages | every rule, both length limits |
-| STE-flavored | READMEs, pull-request descriptions, docs | sentence, paragraph, and voice rules, no dictionary limit |
+| Mode         | For                                               | Behavior                                             |
+| ------------ | ------------------------------------------------- | ---------------------------------------------------- |
+| Strict       | procedures, runbooks, safety text, error messages | controlled vocabulary and short, direct instructions |
+| STE-flavored | READMEs, pull-request descriptions, docs          | the same style rules with a wider vocabulary         |
 
-STE-flavored is the default.
-Use strict when the text tells a person what to do.
+STE-flavored is the default. Choose the mode by passage.
+For example, use strict mode for setup steps in a STE-flavored README.
+Both modes keep the project's technical terms and protect exact text, such as commands and UI labels.
 
 ## The linter
 
-`scripts/ste-lint.py` checks the part of the standard that a machine can check.
+`scripts/ste-lint.py` flags common style problems. It does not check compliance with the standard.
 It gives the same result for the same text every time.
 The score is violations for each 100 words.
 A lower score is cleaner.
@@ -67,11 +67,10 @@ To measure a rewrite, do these steps:
 2. Rewrite the text with the skill.
 3. Lint the text again.
 
-The difference between the two scores shows the improvement.
-
-Do not try to reach a score of zero.
-A quoted error string or a proper noun can cause a false violation.
-The text is still correct.
+The difference between the two scores shows how the rewrite fares against the linter's checks.
+Review each hit before you make a change.
+For example, the linter flags a 23-word description even though it meets the 25-word limit.
+The linter reports dashes separately from the score.
 
 The linter checks these items:
 
@@ -85,12 +84,12 @@ The linter checks these items:
 The upstream experiment ran 6 writing tasks in 4 conditions.
 The unit is violations for each 100 words.
 
-| Condition | Claude Sonnet | gpt-5.5 |
-|---|---|---|
-| baseline | 4.36 | 3.54 |
-| banned-words list | 4.21 (-3%) | 2.14 (-40%) |
-| Orwell's 6 rules | 2.48 (-43%) | 1.69 (-52%) |
-| STE skill | 1.12 (-74%) | 1.76 (-50%) |
+| Condition         | Claude Sonnet | gpt-5.5     |
+| ----------------- | ------------- | ----------- |
+| baseline          | 4.36          | 3.54        |
+| banned-words list | 4.21 (-3%)    | 2.14 (-40%) |
+| Orwell's 6 rules  | 2.48 (-43%)   | 1.69 (-52%) |
+| STE skill         | 1.12 (-74%)   | 1.76 (-50%) |
 
 A writing system reduced slop by half or more on each model in the test.
 A banned-words list is the least reliable method.
@@ -99,31 +98,15 @@ For real output, read `references/before-after-samples.md`.
 
 ## Changes from upstream
 
-This repository packages the upstream skill file as an installable skill.
-The rules are the original work.
-These are the changes:
-
-1. Repository layout: `SKILL.md` at the root, the linter in `scripts/`, and the test data in
-   `references/`.
-2. Frontmatter: this version adds `allowed-tools`. It also makes the description wider, so more
-   requests start the skill.
-3. Punctuation: this version bans the em dash and the en dash. The upstream file records that STE
-   permits them and leaves the decision to the reader. This version makes the decision, because
-   the em dash is a common marker of AI text.
-4. Documentation: this version describes the linter in `SKILL.md`. Upstream describes the linter
-   in the README only. An agent that reads the skill file alone does not learn that the linter
-   exists.
-5. Modes: this version states a default mode.
+This repository packages the upstream skill and linter for Home Manager.
+It describes the linter in `SKILL.md`, makes STE-flavored mode the default, and treats em and en dashes as local style issues.
+The terminology and procedure guidance draws on [dandye/ste-writing-style](https://github.com/dandye/ste-writing-style/tree/9a855963b6457cb094527c25423d56ef1016855d/skills/ste-writing-style).
+The skill uses existing project terminology instead of requiring a new dictionary or vocabulary tool.
 
 ## Scope limits
 
-A machine can check the mechanical rules, and those rules remove the slop.
-Full STE also needs human judgment: the correct technical noun, and whether a sentence makes good sense.
-The linter cannot certify those.
-This skill corrects the FORM of slop.
-It cannot make an empty paragraph true.
-
-This is not a certified ASD-STE100 checker.
+The linter cannot tell if a technical term is correct or if a rewrite changes the meaning.
+For formal compliance, use the official ASD-STE100 standard and have the text reviewed.
 
 ## Credits
 
