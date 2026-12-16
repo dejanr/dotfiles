@@ -52,7 +52,7 @@
       };
 
       folders.obsidian = {
-        path = "~/documents/notes/main";
+        path = "~/${config.programs.obsidian.vaults.main.target}";
         id = "data1";
         label = "Obsidian Main";
         devices = [ "synology" ];

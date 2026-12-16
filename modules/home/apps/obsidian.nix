@@ -17,7 +17,8 @@ in
     settings = mkOption {
       type = types.attrsOf types.anything;
       default = {
-        vaults.main.target = "documents/notes/main";
+        vaults.main.target =
+          if pkgs.stdenv.hostPlatform.isDarwin then "notes/main" else "documents/notes/main";
 
         defaultSettings.communityPlugins = [
           {
@@ -33,15 +34,17 @@ in
         ];
       };
       description = "Settings passed through to Home Manager's programs.obsidian module";
-      example = literalExpression ''{
-        vaults.main.target = "documents/notes/main";
-        defaultSettings.communityPlugins = [
-          {
-            pkg = pkgs.obsidian-plugin-remarkable-sync;
-            settings.subfolder = "reMarkable";
-          }
-        ];
-      }'';
+      example = literalExpression ''
+        {
+          vaults.main.target = "notes/main";
+          defaultSettings.communityPlugins = [
+            {
+              pkg = pkgs.obsidian-plugin-remarkable-sync;
+              settings.subfolder = "reMarkable";
+            }
+          ];
+        }
+      '';
     };
   };
 
