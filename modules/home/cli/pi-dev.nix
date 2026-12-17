@@ -61,8 +61,8 @@ let
   settings = {
     theme = "dark";
     lastChangelogVersion = packageJson.version;
-    defaultProvider = "openai-codex";
-    defaultModel = "gpt-6.2-sol";
+    defaultProvider = "cursor";
+    defaultModel = "claude-opus-5-5";
     defaultThinkingLevel = "high";
     defaultTools = [ "+codemode" ];
     extensions = cfg.extraExtensions;
