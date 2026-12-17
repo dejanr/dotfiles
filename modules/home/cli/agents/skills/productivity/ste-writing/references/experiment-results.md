@@ -8,12 +8,12 @@ Two model families, run the same way: **Claude sonnet** (via headless `claude -p
 
 ## Headline
 
-| Condition | Claude sonnet | gpt-5.5 |
-|---|---|---|
-| baseline | 4.36 | 3.54 |
-| ban-words (folk fix) | 4.21 (**−3%**) | 2.14 (**−40%**) |
-| Orwell's 6 rules | 2.48 (−43%) | 1.69 (**−52%**) |
-| **STE skill** | **1.12 (−74%)** | 1.76 (−50%) |
+| Condition            | Claude sonnet   | gpt-5.5         |
+| -------------------- | --------------- | --------------- |
+| baseline             | 4.36            | 3.54            |
+| ban-words (folk fix) | 4.21 (**−3%**)  | 2.14 (**−40%**) |
+| Orwell's 6 rules     | 2.48 (−43%)     | 1.69 (**−52%**) |
+| **STE skill**        | **1.12 (−74%)** | 1.76 (−50%)     |
 
 ## What holds across both models
 
@@ -22,15 +22,15 @@ Two model families, run the same way: **Claude sonnet** (via headless `claude -p
 
 ## What did NOT hold (the honest part)
 
-- **"Banning words does nothing" was a Claude artifact.** On Claude the ban-words list cut only 3%; on gpt-5.5 it cut **40%**. gpt-5.5 follows a banned-words instruction far better. So the vivid "you banned the em-dash and kept the slop" result is true *for Claude*, not universal.
+- **"Banning words does nothing" was a Claude artifact.** On Claude the ban-words list cut only 3%; on gpt-5.5 it cut **40%**. gpt-5.5 follows a banned-words instruction far better. So the vivid "you banned the em-dash and kept the slop" result is true _for Claude_, not universal.
 - **The two models slop differently.** Claude's default slop is flashy — em-dashes (6), "seamless/robust", long run-ons. gpt-5.5's default has **zero em-dashes, zero semicolons, zero marketing adjectives**; its slop is subtler — long sentences, **passive voice** (its top category, 1.39/100w), and empty closers ("a practical foundation for intelligent response reuse"). STE cut passive voice least (still 0.66), so gpt-5.5 keeps some.
 - **On 1 of 6 tasks (API docs) STE scored slightly worse than baseline on gpt-5.5** (3.95 vs 3.54) — mostly the linter's long-paragraph heuristic penalizing STE's many short sentences.
 
 ## Caveats (say them on camera)
 
-- Heuristic linter, n=6, two models. Directional, not proof. Nobody had run *any* STE-vs-slop benchmark before, so this is the first data point, not the last word.
+- Heuristic linter, n=6, two models. Directional, not proof. Nobody had run _any_ STE-vs-slop benchmark before, so this is the first data point, not the last word.
 - **per-100-words is noisy on very short outputs**: gpt-5.5 wrote 17–31-word deprecation notices, so a single violation reads as 8–12/100w. Trust the longer tasks more.
-- STE fixes the *form* of slop, not the substance. It cannot make a hollow paragraph true.
+- STE fixes the _form_ of slop, not the substance. It cannot make a hollow paragraph true.
 
 ## Robust cross-model claim (safe to say)
 
