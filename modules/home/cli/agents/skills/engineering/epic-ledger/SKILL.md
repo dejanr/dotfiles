@@ -20,16 +20,23 @@ One local ledger per epic, shared by all worktrees:
 # <epic-key>: <title>
 
 ## Stack
+
 - <ticket> | branch: <name> | base: <branch/ref> | base commit: <sha> | PR/MR: <link> | status: <status> | next: <action>
 
 ## Findings
+
 - <ticket/branch>: <finding or hypothesis> — <evidence/reference>
 
 ## Decisions
+
 - [open | accepted | superseded] <question/decision> — <options or rationale>; <evidence/ADR link>
 ```
 
 Use one stack entry per branch. Register new worktrees when created; verify branch ancestry against Git, especially after rebases or merges.
+
+## Name stacked branches
+
+- Number branches in stack order with one number, without zero padding: `<ticket>-N-<short-description>`, e.g. `ctf-9996-1-local-e2e-cleanup` and `ctf-9996-2-shared-page-cache-key`. `1` sits on the base branch; every later branch sits on the previous number. Use the same slug for the worktree directory and the branch, with the repository's branch prefix (e.g. `feature/`).
 
 ## Maintain
 
