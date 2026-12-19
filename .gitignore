@@ -13,3 +13,4 @@ node_modules
 __pycache__
 thundering-herd-run-*/
 /hosts/framework/config/dms/session.json
+.pi/model.json
