@@ -105,6 +105,26 @@ for up to four digits, and refresh after editing tools and every five seconds.
 Interactive Pi sessions enable `set_topic` so the agent can name a new task.
 The footer status and Hunk review are not sent to the model.
 
+## Directory Model
+
+Pi stores the per-directory model in `.pi/model.json` in the working directory.
+When a session starts in that directory, the extension switches to the saved
+model. Changing the model with `/model` or `Ctrl+P` writes the new model to
+`.pi/model.json`, so the next session in that directory uses it.
+
+The file is plain JSON:
+
+```json
+{
+  "provider": "cursor",
+  "model": "claude-opus-5-5"
+}
+```
+
+The extension reads and writes `.pi/model.json` in the current working directory
+only. It does not search parent directories. The file applies on every session
+start in that directory.
+
 ## Testing Extensions
 
 - **Typecheck:** `pnpm run typecheck`
