@@ -12,6 +12,7 @@ let
   '';
   podmanDockerCompat = pkgs.writeShellScriptBin "docker" ''
     export DOCKER_CONFIG="''${DOCKER_CONFIG:-${podmanDockerConfig}}"
+    export CONTAINER_HOST="''${CONTAINER_HOST:-unix:///run/podman/podman.sock}"
     exec ${lib.getExe pkgs.podman} --remote --url unix:///run/podman/podman.sock "$@"
   '';
 in
@@ -43,6 +44,7 @@ in
 
     home-manager.users.dejanr.home.packages = with pkgs; [
       microsoft-rush
+      podman-compose
       glab
       mongosh
       pm2
