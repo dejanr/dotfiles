@@ -329,6 +329,13 @@ in
     ]
     ++ optional cfg.figma-bridge.enable pkgs.figma-bridge;
 
+    # The provider log is mode 0600 and contains prompts and tool output.
+    # Remove these once a stall has been captured.
+    home.sessionVariables = {
+      PI_CURSOR_PROVIDER_DEBUG = "1";
+      PI_CURSOR_PROVIDER_DEBUG_FILE = "${config.home.homeDirectory}/.pi/agent/cursor-provider-debug.log";
+    };
+
     home.file = {
       ".pi/agent/settings.json".source = jsonFormat.generate "settings.json" settings;
       # ".pi/agent/keybindings.json".source = jsonFormat.generate "keybindings.json" keybindings;
