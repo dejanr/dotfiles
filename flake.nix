@@ -265,9 +265,6 @@
           pi-dev-ds4 = import ./modules/home/cli/pi-dev/nix/ds4.nix {
             inherit pkgs;
           };
-          pi-cursor-provider = import ./modules/home/cli/pi-dev/nix/extensions/cursor-provider.nix {
-            inherit pkgs;
-          };
           pi-usage-bars = import ./modules/home/cli/pi-dev/nix/extensions/usage-bars.nix {
             inherit pkgs;
           };
@@ -275,6 +272,7 @@
             inherit pkgs;
             extensions-src = self + "/modules/home/cli/pi-dev";
             pi-dev-src = inputs.pi-dev;
+            pi-dev = self.packages.${system}.pi-dev-coding-agent;
           };
         }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {

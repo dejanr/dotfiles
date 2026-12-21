@@ -2,6 +2,7 @@
   pkgs,
   extensions-src,
   pi-dev-src,
+  pi-dev,
 }:
 
 let
@@ -47,7 +48,7 @@ pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 3;
-    hash = "sha256-V5d1LS1G/4MwNEU6QbGuFB72uMBtPenT8c/nECJVjrI=";
+    hash = "sha256-EULs5z0AT1CEMYQtqthjNN6VsjLlHxnWUI/HHE6YQgI=";
   };
 
   buildPhase = ''
@@ -64,6 +65,22 @@ pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
     done
 
     runHook postBuild
+  '';
+
+  # Runs after the build so the CLI end-to-end test loads the bundled
+  # extension in the pi release this flake ships.
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+
+    export HOME=$TMPDIR
+    (
+      cd cursor-provider
+      ../node_modules/.bin/tsc --project tsconfig.json
+      PI_E2E_BIN=${pi-dev}/bin/pi ../node_modules/.bin/vitest run
+    )
+
+    runHook postCheck
   '';
 
   installPhase = ''

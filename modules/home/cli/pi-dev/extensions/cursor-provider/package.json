@@ -1,0 +1,33 @@
+{
+  "name": "pi-extension-cursor-provider",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  },
+  "files": [
+    "h2-bridge.mjs",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@bufbuild/protobuf": "2.11.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "scripts": {
+    "build": "node ../../nix/scripts/build.mjs",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run",
+    "check": "pnpm run typecheck && pnpm run test",
+    "refresh-models": "node scripts/refresh-models.mjs",
+    "debug:timeline": "node scripts/debug-log-timeline.mjs",
+    "test:cli": "pnpm run build && PI_E2E_BIN=\"$(command -v pi)\" vitest run pi-cli.e2e",
+    "test:live": "pnpm run build && PI_E2E_LIVE=1 PI_E2E_BIN=\"$(command -v pi)\" vitest run pi-cli.e2e"
+  }
+}

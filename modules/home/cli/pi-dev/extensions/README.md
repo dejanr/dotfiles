@@ -57,13 +57,6 @@ Third-party extensions are packaged separately under `../nix/extensions/`, expos
 `flake.nix`, and linked into `~/.pi/agent/extensions/` by `../../pi-dev.nix`.
 Keep their upstream sources pinned rather than copying them into this workspace.
 
-- `cursor-provider.nix`: Cursor provider integration. Local patches keep diagnostics
-  off stdout/stderr so they do not overwrite Pi's TUI; final errors still reach Pi
-  through provider responses. Enable `PI_CURSOR_PROVIDER_DEBUG=1` for private debug
-  logs, optionally setting `PI_CURSOR_PROVIDER_DEBUG_FILE` to choose the proxy log path.
-  Retries also retain rebuilt history blobs so Cursor can resolve their checkpoint
-  references. The package check runs MCP state, terminal-output, and missing-blob
-  regression tests.
 - `usage-bars.nix`: [pi-usage-bars](https://github.com/hknet/pi-usage-bars), providing
   quota/balance status and `/usage`. It uses Pi's existing provider credentials
   and status API, so it works with our custom footer without replacing it.
@@ -81,6 +74,44 @@ After Home Manager activation, restart Pi or use `/reload`. Authenticate support
 providers with `/login`, then run `/usage`. To update the package, change its
 version, source revision, and hash in `../nix/extensions/usage-bars.nix`, then rebuild.
 Pi's core packages remain external to the bundle and are supplied by Pi at load time.
+
+## Cursor Provider
+
+`cursor-provider/` serves Cursor models to Pi through a local OpenAI-compatible
+proxy. The proxy translates each request to Cursor's Connect/protobuf `AgentService`
+and runs the HTTP/2 stream in a `h2-bridge.mjs` child process. It started as
+[offbynan/pi-cursor-provider](https://github.com/offbynan/pi-cursor-provider) (MIT,
+see `LICENSE`) and is now maintained here.
+
+Diagnostics never go to stdout or stderr, because they would overwrite Pi's TUI.
+Only the models in `cursor-provider/model-selection.ts` are offered: Opus 5.5
+(medium, high), the newest Fable, Grok 4.7, Grok 4.5, the newest GPT Sol and
+Astra, and Gemini 4 Hydrogen and Neon. Context windows come from the size Cursor puts in each model name.
+
+Errors reach Pi through the provider response. Set `PI_CURSOR_PROVIDER_DEBUG=1`
+for a private debug log, and `PI_CURSOR_PROVIDER_DEBUG_FILE` to choose its path.
+Other settings:
+
+| Variable | Purpose |
+| --- | --- |
+| `PI_CURSOR_CLIENT_VERSION` | Cursor CLI version to identify as |
+| `PI_CURSOR_API_URL` | Cursor API origin; tests point it at a local double |
+| `PI_CURSOR_ALL_MODELS` | Show every Cursor model, not only the curated list |
+| `PI_CURSOR_BRIDGE_STALL_TIMEOUT_MS` | Silence before a turn fails as retryable |
+
+Tests, from `cursor-provider/`:
+
+- `pnpm run check`: typecheck and all offline tests. `e2e.test.ts` runs the pi-ai
+  client, extension, proxy and real bridge process against `fake-cursor.ts`, an
+  HTTP/2 Cursor double.
+- `pnpm run test:cli`: runs your installed `pi` binary with the built extension
+  against the double. Pi executes its real `read` tool through Cursor's MCP channel.
+- `pnpm run test:live`: also runs that task against real Cursor with your own
+  Pi login. This sends a synthetic prompt to Cursor, so it is opt-in.
+
+The Nix build of `pi-dev-extensions` runs the typecheck, the offline tests and the
+CLI test against the pi package from this flake, so a provider regression fails
+the build.
 
 ## Session Topic
 
