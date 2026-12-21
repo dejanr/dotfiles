@@ -10,10 +10,13 @@ import { ValueSchema } from "@bufbuild/protobuf/wkt";
 import {
   AgentClientMessageSchema,
   AgentServerMessageSchema,
+  AskQuestionArgsSchema,
+  AskQuestionInteractionQuerySchema,
   ConversationStateStructureSchema,
   ConversationTokenDetailsSchema,
   ExecServerMessageSchema,
   GetUsableModelsResponseSchema,
+  InteractionQuerySchema,
   InteractionUpdateSchema,
   McpArgsSchema,
   ModelDetailsSchema,
@@ -25,6 +28,7 @@ import {
   type AgentRunRequest,
   type AgentServerMessage,
   type ExecClientMessage,
+  type InteractionResponse,
   type RequestContext,
 } from "./proto/agent_pb.js";
 
@@ -42,7 +46,11 @@ export type RecordedRun = {
   received: AgentClientMessage[];
 };
 
-export type ToolOutcome = { text: string; isError: boolean };
+export type ToolOutcome = {
+  text: string;
+  isError: boolean;
+  images: { mimeType: string; data: Uint8Array }[];
+};
 
 /** One Cursor Run stream, seen from the model's side. */
 export type CursorTurn = {
@@ -55,6 +63,8 @@ export type CursorTurn = {
   /** Reports conversation size the way Cursor does in checkpoint updates. */
   checkpoint: (tokens: { usedTokens: number; maxTokens: number }) => void;
   callTool: (call: { name: string; args: Record<string, JsonValue> }) => Promise<ToolOutcome>;
+  /** Blocks the run on an AskQuestion interaction query, as Cursor does. */
+  askQuestion: () => Promise<InteractionResponse>;
   end: (error?: CursorError) => void;
   /** Resolves when the client tears the stream down. */
   closed: Promise<void>;
@@ -134,8 +144,11 @@ function toolOutcome(reply: ExecClientMessage): ToolOutcome {
   const text = result.value.content
     .flatMap(({ content }) => (content.case === "text" ? [content.value.text] : []))
     .join("");
+  const images = result.value.content.flatMap(({ content }) =>
+    content.case === "image" ? [{ mimeType: content.value.mimeType, data: content.value.data }] : [],
+  );
 
-  return { text, isError: result.value.isError };
+  return { text, isError: result.value.isError, images };
 }
 
 function serveModels(stream: ServerHttp2Stream, models: FakeModel[]): void {
@@ -172,6 +185,7 @@ async function serveRun({
   let closed = false;
   let ended = false;
   let nextExecId = 1;
+  let nextQueryId = 1;
   const closedStream = once(stream, "close").then(() => undefined);
   const finish = (error?: CursorError) => {
     if (closed || ended) {
@@ -308,6 +322,31 @@ async function serveRun({
       });
 
       return toolOutcome(reply);
+    },
+    askQuestion: async () => {
+      const id = nextQueryId++;
+
+      send({
+        case: "interactionQuery",
+        value: create(InteractionQuerySchema, {
+          id,
+          query: {
+            case: "askQuestionInteractionQuery",
+            value: create(AskQuestionInteractionQuerySchema, {
+              args: create(AskQuestionArgsSchema),
+              toolCallId: `ask_${id}`,
+            }),
+          },
+        }),
+      });
+
+      const reply = await waitFor(({ message }) => message.case === "interactionResponse" && message.value.id === id);
+
+      if (reply.message.case !== "interactionResponse") {
+        throw new Error(`No reply for interaction query ${id}`);
+      }
+
+      return reply.message.value;
     },
     end: finish,
     closed: closedStream,

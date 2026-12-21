@@ -1372,6 +1372,56 @@ describe("parseMessages — structured tool turns", () => {
     expect(parsed.userText).toBe("review it");
     expect(parsed.toolResults).toEqual([{ toolCallId: "t1", content: "pkg" }]);
   });
+
+  test("pi's tool-result image message stays part of the tool continuation", () => {
+    const png = Buffer.from("png bytes");
+    const parsed = parseMessages([
+      { role: "system" as const, content: "sys" },
+      { role: "user" as const, content: "show me" },
+      {
+        role: "assistant" as const,
+        content: null,
+        tool_calls: [
+          {
+            id: "t1",
+            type: "function" as const,
+            function: { name: "read", arguments: '{"path":"shot.png"}' },
+          },
+        ],
+      },
+      { role: "tool" as const, content: "(see attached image)", tool_call_id: "t1" },
+      {
+        role: "user" as const,
+        content: [
+          { type: "text", text: "Attached image(s) from tool result:" },
+          { type: "image_url", image_url: { url: `data:image/png;base64,${png.toString("base64")}` } },
+        ],
+      },
+    ]);
+
+    expect(parsed.turns).toHaveLength(0);
+    expect(parsed.userText).toBe("show me");
+    expect(parsed.userImages).toEqual([]);
+    expect(parsed.toolResults).toEqual([
+      {
+        toolCallId: "t1",
+        content: "(see attached image)",
+        images: [{ mimeType: "image/png", data: png }],
+      },
+    ]);
+  });
+
+  test("the same text from a user who is not following a tool result starts a new turn", () => {
+    const parsed = parseMessages([
+      { role: "system" as const, content: "sys" },
+      { role: "user" as const, content: "hi" },
+      { role: "assistant" as const, content: "hello" },
+      { role: "user" as const, content: "Attached image(s) from tool result:" },
+    ]);
+
+    expect(parsed.turns).toHaveLength(1);
+    expect(parsed.userText).toBe("Attached image(s) from tool result:");
+  });
 });
 
 function frameConnectMessageForTest(data: Uint8Array, flags = 0): Buffer {

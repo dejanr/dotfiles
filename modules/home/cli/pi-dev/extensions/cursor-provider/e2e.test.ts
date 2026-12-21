@@ -317,6 +317,63 @@ describe("Cursor provider end to end", () => {
     expect(cursor.runs, "The tool result must resume the open Cursor stream").toHaveLength(1);
   });
 
+  test("returns tool-result images to Cursor on the open stream", async () => {
+    const png = Buffer.from("synthetic png bytes");
+
+    behaviour = async (turn) => {
+      await turn.requestContext();
+
+      const result = await turn.callTool({ name: "echo_probe", args: { value: "screenshot" } });
+      const [image] = result.images;
+
+      turn.text(`${result.text} + ${result.images.length} ${image?.mimeType} ${Buffer.from(image?.data ?? []).toString()}`);
+      turn.end();
+    };
+    host = await loadExtension();
+    const context = userContext("Take a screenshot", [echoProbe]);
+
+    const first = await complete({ host, context, sessionId: "e2e-tool-image" });
+    const [call] = first.content.filter((block) => block.type === "toolCall");
+
+    if (call?.type !== "toolCall") {
+      throw new Error("Expected a tool call");
+    }
+
+    context.messages.push(first, {
+      role: "toolResult",
+      toolCallId: call.id,
+      toolName: call.name,
+      content: [{ type: "image", mimeType: "image/png", data: png.toString("base64") }],
+      isError: false,
+      timestamp: Date.now(),
+    });
+
+    const second = await complete({ host, context, sessionId: "e2e-tool-image" });
+
+    expect(cursor.failures).toEqual([]);
+    expect(second.stopReason, second.errorMessage).toBe("stop");
+    expect(textOf(second)).toBe("(see attached image) + 1 image/png synthetic png bytes");
+    expect(cursor.runs, "pi's follow-up image message must not start a new Cursor run").toHaveLength(1);
+  });
+
+  test("rejects AskQuestion so Cursor continues instead of waiting for a UI", async () => {
+    behaviour = async (turn) => {
+      const response = await turn.askQuestion();
+
+      expect(response.result.case).toBe("askQuestionInteractionResponse");
+      expect(response.result.case === "askQuestionInteractionResponse" && response.result.value.result?.result.case).toBe("rejected");
+      turn.text("asked in text instead");
+      turn.end();
+    };
+    host = await loadExtension();
+
+    const message = await complete({ host, context: userContext("Which option?"), sessionId: "e2e-ask" });
+
+    expect(cursor.failures).toEqual([]);
+    expect(message.stopReason, message.errorMessage).toBe("stop");
+    expect(textOf(message)).toBe("asked in text instead");
+  });
+
   test("reports non-retryable Cursor errors to pi as an error stop", async () => {
     behaviour = async (turn) => {
       turn.end({ code: "resource_exhausted", message: "Synthetic usage limit reached" });

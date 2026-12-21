@@ -40,8 +40,14 @@ import {
   AgentClientMessageSchema,
   AgentRunRequestSchema,
   AgentServerMessageSchema,
+  AskQuestionInteractionResponseSchema,
+  AskQuestionRejectedSchema,
+  AskQuestionResultSchema,
   CancelActionSchema,
   ClientHeartbeatSchema,
+  CreatePlanErrorSchema,
+  CreatePlanRequestResponseSchema,
+  CreatePlanResultSchema,
   ConversationActionSchema,
   ConversationStateStructureSchema,
   ConversationStepSchema,
@@ -52,17 +58,23 @@ import {
   DeleteResultSchema,
   DeleteRejectedSchema,
   DiagnosticsResultSchema,
+  ExaFetchRequestResponseSchema,
+  ExaFetchRequestResponse_RejectedSchema,
+  ExaSearchRequestResponseSchema,
+  ExaSearchRequestResponse_RejectedSchema,
   ExecClientMessageSchema,
   FetchErrorSchema,
   FetchResultSchema,
   GetBlobResultSchema,
   GrepErrorSchema,
   GrepResultSchema,
+  InteractionResponseSchema,
   KvClientMessageSchema,
   LsRejectedSchema,
   LsResultSchema,
   McpArgsSchema,
   McpErrorSchema,
+  McpImageContentSchema,
   McpResultSchema,
   McpSuccessSchema,
   McpTextContentSchema,
@@ -81,6 +93,10 @@ import {
   SelectedImageSchema,
   SetBlobResultSchema,
   ShellRejectedSchema,
+  SwitchModeRequestResponseSchema,
+  SwitchModeRequestResponse_RejectedSchema,
+  WebSearchRequestResponseSchema,
+  WebSearchRequestResponse_RejectedSchema,
   ShellResultSchema,
   ShellStreamSchema,
   ToolCallSchema,
@@ -96,6 +112,8 @@ import {
   type AgentServerMessage,
   type ConversationStateStructure,
   type ExecServerMessage,
+  type InteractionQuery,
+  type InteractionResponse,
   type KvServerMessage,
   type McpToolDefinition,
   type UserMessage,
@@ -267,12 +285,19 @@ interface StreamState {
 interface ToolResultInfo {
   toolCallId: string;
   content: string;
+  images?: ParsedImage[];
 }
 
 export interface ParsedToolResult {
   content: string;
   isError: boolean;
+  images?: ParsedImage[];
 }
+
+// OpenAI tool messages cannot carry images, so pi's openai-completions API
+// moves them into a user message with this exact text right after the tool
+// results it belongs to.
+const TOOL_RESULT_IMAGES_TEXT = "Attached image(s) from tool result:";
 
 export interface ParsedAssistantTextStep {
   kind: "assistantText";
@@ -1233,6 +1258,10 @@ async function handleChatCompletion(
     (toolResults.length > 0
       ? toolResults.map((r) => r.content).join("\n")
       : "");
+  const effectiveUserImages = [
+    ...userImages,
+    ...toolResults.flatMap((r) => r.images ?? []),
+  ];
   if (!stored.checkpoint) {
     debugLog("chat.no_checkpoint", {
       requestId,
@@ -1248,7 +1277,7 @@ async function handleChatCompletion(
     stored.conversationId,
     stored.checkpoint,
     stored.blobStore,
-    userImages,
+    effectiveUserImages,
   );
   debugLog("chat.cursor_request", {
     requestId,
@@ -1262,7 +1291,7 @@ async function handleChatCompletion(
 
   const currentTurn: ParsedTurn = {
     userText: effectiveUserText,
-    images: userImages,
+    images: effectiveUserImages,
     steps: [],
   };
 
@@ -1381,7 +1410,30 @@ export function parseMessages(messages: OpenAIMessage[]): ParsedMessages {
     currentTurn = null;
   };
 
+  let previousRole: OpenAIMessage["role"] | undefined;
+
   for (const msg of nonSystem) {
+    const role = previousRole;
+    previousRole = msg.role;
+
+    if (
+      msg.role === "user" &&
+      role === "tool" &&
+      currentTurn?.steps.at(-1)?.kind === "toolCall" &&
+      textContent(msg.content).trim() === TOOL_RESULT_IMAGES_TEXT
+    ) {
+      const images = extractImagesFromContent(msg.content);
+      // pi merges the images of consecutive tool results; the last result
+      // before this message is the only one that can be identified.
+      const lastResult = currentTurn.steps
+        .filter(isToolCallStep)
+        .findLast((step) => step.result)?.result;
+      if (lastResult && images.length > 0) {
+        lastResult.images = [...(lastResult.images ?? []), ...images];
+        continue;
+      }
+    }
+
     if (msg.role === "user") {
       finalizeCurrentTurn();
       currentTurn = {
@@ -1460,6 +1512,7 @@ export function parseMessages(messages: OpenAIMessage[]): ParsedMessages {
           .map((step) => ({
             toolCallId: step.toolCallId,
             content: step.result!.content,
+            ...(step.result!.images?.length && { images: step.result!.images }),
           }));
       }
     } else {
@@ -1981,6 +2034,8 @@ function processServerMessage(
     } else if (updateCase === "tokenDelta") {
       state.outputTokens += update.message.value.tokens ?? 0;
     }
+  } else if (msgCase === "interactionQuery") {
+    handleInteractionQuery(msg.message.value as InteractionQuery, sendFrame);
   } else if (msgCase === "kvServerMessage") {
     handleKvMessage(msg.message.value as KvServerMessage, blobStore, sendFrame);
   } else if (msgCase === "execServerMessage") {
@@ -2001,6 +2056,90 @@ function processServerMessage(
       onCheckpoint(toBinary(ConversationStateStructureSchema, stateStructure));
     }
   }
+}
+
+const INTERACTION_REJECT_REASON =
+  "Not available in this environment: there is no interactive UI to answer this. " +
+  "Ask the user in your text response instead, or use the MCP tools provided.";
+
+// Cursor blocks the run until every interaction query is answered, so an
+// unanswered query stalls the turn indefinitely.
+export function interactionResponseFor(
+  query: InteractionQuery,
+): InteractionResponse["result"] | undefined {
+  const reason = INTERACTION_REJECT_REASON;
+
+  switch (query.query.case) {
+    case "askQuestionInteractionQuery":
+      return {
+        case: "askQuestionInteractionResponse",
+        value: create(AskQuestionInteractionResponseSchema, {
+          result: create(AskQuestionResultSchema, {
+            result: { case: "rejected", value: create(AskQuestionRejectedSchema, { reason }) },
+          }),
+        }),
+      };
+    case "webSearchRequestQuery":
+      return {
+        case: "webSearchRequestResponse",
+        value: create(WebSearchRequestResponseSchema, {
+          result: { case: "rejected", value: create(WebSearchRequestResponse_RejectedSchema, { reason }) },
+        }),
+      };
+    case "switchModeRequestQuery":
+      return {
+        case: "switchModeRequestResponse",
+        value: create(SwitchModeRequestResponseSchema, {
+          result: { case: "rejected", value: create(SwitchModeRequestResponse_RejectedSchema, { reason }) },
+        }),
+      };
+    case "exaSearchRequestQuery":
+      return {
+        case: "exaSearchRequestResponse",
+        value: create(ExaSearchRequestResponseSchema, {
+          result: { case: "rejected", value: create(ExaSearchRequestResponse_RejectedSchema, { reason }) },
+        }),
+      };
+    case "exaFetchRequestQuery":
+      return {
+        case: "exaFetchRequestResponse",
+        value: create(ExaFetchRequestResponseSchema, {
+          result: { case: "rejected", value: create(ExaFetchRequestResponse_RejectedSchema, { reason }) },
+        }),
+      };
+    case "createPlanRequestQuery":
+      return {
+        case: "createPlanRequestResponse",
+        value: create(CreatePlanRequestResponseSchema, {
+          result: create(CreatePlanResultSchema, {
+            result: { case: "error", value: create(CreatePlanErrorSchema, { error: reason }) },
+          }),
+        }),
+      };
+    default:
+      return undefined;
+  }
+}
+
+function handleInteractionQuery(
+  query: InteractionQuery,
+  sendFrame: (data: Uint8Array) => void,
+): void {
+  const result = interactionResponseFor(query);
+
+  if (!result) {
+    debugLog("interaction_query.unhandled", { queryCase: query.query.case });
+    return;
+  }
+
+  debugLog("interaction_query.rejected", { queryCase: query.query.case });
+  const clientMessage = create(AgentClientMessageSchema, {
+    message: {
+      case: "interactionResponse",
+      value: create(InteractionResponseSchema, { id: query.id, result }),
+    },
+  });
+  sendFrame(frameConnectMessage(toBinary(AgentClientMessageSchema, clientMessage)));
 }
 
 function sendKvResponse(
@@ -3289,7 +3428,11 @@ function handleToolResultResume(
         step.kind === "toolCall" && step.toolCallId === result.toolCallId,
     );
     if (turnToolStep) {
-      turnToolStep.result = { content: result.content, isError: false };
+      turnToolStep.result = {
+        content: result.content,
+        isError: false,
+        ...(result.images?.length && { images: result.images }),
+      };
     }
   }
 
@@ -3331,6 +3474,17 @@ function handleToolResultResume(
                 value: create(McpTextContentSchema, { text: result.content }),
               },
             }),
+            ...(result.images ?? []).map((image) =>
+              create(McpToolResultContentItemSchema, {
+                content: {
+                  case: "image",
+                  value: create(McpImageContentSchema, {
+                    data: image.data,
+                    mimeType: image.mimeType,
+                  }),
+                },
+              }),
+            ),
           ],
           isError: false,
         }),
