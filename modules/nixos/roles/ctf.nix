@@ -13,6 +13,7 @@ let
   podmanDockerCompat = pkgs.writeShellScriptBin "docker" ''
     export DOCKER_CONFIG="''${DOCKER_CONFIG:-${podmanDockerConfig}}"
     export CONTAINER_HOST="''${CONTAINER_HOST:-unix:///run/podman/podman.sock}"
+    export REGISTRY_AUTH_FILE="''${REGISTRY_AUTH_FILE:-$HOME/.config/containers/auth.json}"
     exec ${lib.getExe pkgs.podman} --remote --url unix:///run/podman/podman.sock "$@"
   '';
 in
