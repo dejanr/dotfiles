@@ -35,6 +35,7 @@ in
       libvirt # A toolkit to interact with the virtualization capabilities of recent versions of Linux (and other OSes)
       virt-viewer # A viewer for remote virtual machines
       bridge-utils
+      podman-compose
     ];
 
     virtualisation.podman = {
