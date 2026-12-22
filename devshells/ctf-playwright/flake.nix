@@ -12,29 +12,15 @@
         "aarch64-linux"
         "aarch64-darwin"
       ];
-      environments = forEachSystem (
+    in
+    {
+      devShells = forEachSystem (
         system:
         let
           pkgs = import nixpkgs { inherit system; };
           playwrightPkgs = import playwright-nixpkgs { inherit system; };
           nodejs = pkgs.nodejs_24;
           driver = playwrightPkgs.playwright-driver;
-          browserEnvironment = {
-            PLAYWRIGHT_BROWSERS_PATH = "${driver.browsers}";
-            PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
-          }
-          // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-            PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "1";
-            PLAYWRIGHT_HOST_PLATFORM_OVERRIDE =
-              if system == "x86_64-linux" then "ubuntu24.04-x64" else "ubuntu24.04-arm64";
-          };
-          runtimeConfig = pkgs.writeText "ctf-playwright-runtime.json" (
-            builtins.toJSON {
-              nodeVersion = nodejs.version;
-              playwrightVersion = driver.version;
-              browsers = driver.browsersJSON;
-            }
-          );
           rushTools =
             map
               (
@@ -56,58 +42,27 @@
                 "rushx"
                 "rush-pnpm"
               ];
-          runtimeInputs = rushTools ++ [
-            nodejs
-            pkgs.bash
-            pkgs.coreutils
-            pkgs.git
-            pkgs.ripgrep
-            pkgs.gnugrep
-            pkgs.gnused
-            pkgs.gawk
-          ];
-          launcher = pkgs.writeShellApplication {
-            name = "ctf-playwright";
-            inherit runtimeInputs;
-            text = ''
-              ${pkgs.lib.toShellVars browserEnvironment}
-              export ${builtins.concatStringsSep " " (builtins.attrNames browserEnvironment)}
-              exec node ${./launcher.mjs} ${runtimeConfig} "$@"
-            '';
-          };
         in
         {
-          inherit launcher;
-          shell = pkgs.mkShell (
-            browserEnvironment
-            // {
-              packages = runtimeInputs ++ [ launcher ];
+          default = pkgs.mkShell (
+            {
+              packages = rushTools ++ [
+                nodejs
+                pkgs.git
+              ];
+              PLAYWRIGHT_BROWSERS_PATH = "${driver.browsers}";
+              PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
+            }
+            // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+              PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "1";
+              PLAYWRIGHT_HOST_PLATFORM_OVERRIDE =
+                if system == "x86_64-linux" then "ubuntu24.04-x64" else "ubuntu24.04-arm64";
+              # WebKit bundles libgbm from this pin and aborts with the host's newer Mesa EGL driver.
+              __EGL_VENDOR_LIBRARY_FILENAMES = "${playwrightPkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
             }
           );
-          tests = pkgs.runCommand "ctf-playwright-tests" { nativeBuildInputs = [ nodejs ]; } ''
-            node --test ${./.}/launcher.test.mjs
-            touch "$out"
-          '';
         }
       );
-    in
-    {
-      packages = forEachSystem (system: {
-        default = environments.${system}.launcher;
-      });
-      apps = forEachSystem (system: {
-        default = {
-          type = "app";
-          program = "${environments.${system}.launcher}/bin/ctf-playwright";
-          meta.description = "Run CTF's Playwright tests with pinned browsers";
-        };
-      });
-      devShells = forEachSystem (system: {
-        default = environments.${system}.shell;
-      });
-      checks = forEachSystem (system: {
-        launcher = environments.${system}.tests;
-      });
       formatter = forEachSystem (system: nixpkgs.legacyPackages.${system}.nixfmt);
     };
 }
