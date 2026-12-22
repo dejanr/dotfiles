@@ -61,6 +61,15 @@ in
     security.pki.certificateFiles = [ ../../../certs/ctf-local-root.crt ];
     systemd.tmpfiles.rules = [ "d /tmp/localstack 0777 root root -" ];
 
+    # APP_ENV=local_e2e hardcodes these compose service names; rush cli serves them on localhost.
+    networking.hosts."127.0.0.1" = [
+      "mongo"
+      "editor-redis"
+      "redis"
+      "localstack"
+      "s3-local"
+    ];
+
     modules.nixos.roles.hosts = {
       enable = true;
       blocklist.enable = false;

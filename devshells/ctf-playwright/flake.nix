@@ -52,6 +52,10 @@
               ];
               PLAYWRIGHT_BROWSERS_PATH = "${driver.browsers}";
               PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
+              # PM2 names every app after $name, which mkShell exports as "nix-shell-env".
+              shellHook = ''
+                unset name
+              '';
             }
             // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
               PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "1";
