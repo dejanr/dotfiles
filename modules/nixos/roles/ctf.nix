@@ -41,6 +41,9 @@ in
       dockerSocket.enable = true;
     };
 
+    # The host maps local-* hosts to 127.0.0.1; containers must resolve them through network aliases.
+    virtualisation.containers.containersConf.settings.containers.base_hosts_file = "none";
+
     home-manager.users.dejanr.modules.home.cli.jira.enable = true;
 
     home-manager.users.dejanr.home.packages = with pkgs; [
