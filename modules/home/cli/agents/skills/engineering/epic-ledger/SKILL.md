@@ -36,7 +36,7 @@ Use one stack entry per branch. Register new worktrees when created; verify bran
 
 ## Name stacked branches
 
-- Number branches in stack order with one number, without zero padding: `<ticket>-N-<short-description>`, e.g. `ctf-9996-1-local-e2e-cleanup` and `ctf-9996-2-shared-page-cache-key`. `1` sits on the base branch; every later branch sits on the previous number. Use the same slug for the worktree directory and the branch, with the repository's branch prefix (e.g. `feature/`).
+- Number branches in stack order with a two-digit, zero-padded number so branches and worktree directories sort in stack order: `<ticket>-NN-<short-description>`, e.g. `ctf-9996-01-local-e2e-cleanup` and `ctf-9996-02-shared-page-cache-key`. `01` sits on the base branch; every later branch sits on the previous number. Use the same slug for the worktree directory and the branch, with the repository's branch prefix (e.g. `feature/`).
 
 ## Maintain
 
