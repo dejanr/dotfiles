@@ -131,7 +131,7 @@
     };
 
     sunshine = {
-      enable = false;
+      enable = true;
       openFirewall = false;
       capSysAdmin = true;
       settings = {
