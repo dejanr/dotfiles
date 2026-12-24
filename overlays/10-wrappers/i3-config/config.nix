@@ -214,6 +214,8 @@
   for_window [class="Albion-Online"] border normal 0
   for_window [class="Albion-Online"] border pixel 0
   for_window [class="^steam_app_3125386889$" title="^Battle[.]net$"] fullscreen disable, floating enable, sticky disable, border none, resize set 100 ppt 99 ppt, move position center
+  for_window [title="^C:.*cmd[.]exe$"] move scratchpad
+  for_window [class="^steam_app_3125386889$" title="^World of Warcraft$"] move container to workspace $workspace5, workspace $workspace5
 
   for_window [class="Dejli-desktop"] floating enable
   for_window [class="Dejli-desktop"] resize set 1024 768
