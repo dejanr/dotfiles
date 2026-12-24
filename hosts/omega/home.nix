@@ -148,6 +148,7 @@
       sync.enable = true;
     };
     home.gui.games.enable = true;
+    home.gui.sunshine.enable = true;
     home.gui.browser.chrome.enable = true;
 
     # apps

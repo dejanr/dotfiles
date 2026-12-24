@@ -129,17 +129,6 @@
       extraUpFlags = [ "--ssh" ];
       extraSetFlags = [ "--advertise-exit-node" ];
     };
-
-    sunshine = {
-      enable = true;
-      openFirewall = false;
-      capSysAdmin = true;
-      settings = {
-        upnp = "off";
-        origin_web_ui_allowed = "lan";
-        origin_pin_allowed = "lan";
-      };
-    };
   };
 
   systemd.services.flatpak-repo = {
@@ -218,6 +207,7 @@
       games.enable = true;
       multimedia.enable = true;
       services.enable = true;
+      sunshine.enable = true;
       virtualisation.enable = true;
 
       ci-vm = {
