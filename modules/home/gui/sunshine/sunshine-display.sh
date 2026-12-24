@@ -135,7 +135,6 @@ case "${1:-}" in
     echo $! > "$state_dir/launcher.pid"
     ;;
   local-launch)
-    i3-msg 'workspace number 5' >/dev/null 2>&1 || true
     if wow_running; then
       i3-msg '[title="^World of Warcraft$"] focus' >/dev/null 2>&1 || true
       exit 0
