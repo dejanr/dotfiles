@@ -52,7 +52,6 @@ in
       glab
       mongosh
       pm2
-      # framework/e2e-tests/rendering-nginx runs the opm-nginx configs on OpenResty with a local redis-server.
       openresty
       redis
     ];
