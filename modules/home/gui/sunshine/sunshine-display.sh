@@ -134,6 +134,14 @@ case "${1:-}" in
     setsid umu-run "C:\\launch-wowf.bat" >> "$launch_log" 2>&1 &
     echo $! > "$state_dir/launcher.pid"
     ;;
+  local-launch)
+    i3-msg 'workspace number 5' >/dev/null 2>&1 || true
+    if wow_running; then
+      i3-msg '[title="^World of Warcraft$"] focus' >/dev/null 2>&1 || true
+      exit 0
+    fi
+    exec "$0" launch
+    ;;
   janitor)
     mkdir -p "${janitor_log%/*}"
     was_wow=0
@@ -179,7 +187,7 @@ case "${1:-}" in
     done
     ;;
   *)
-    echo "usage: $0 apply|undo|wow-apply|wow-undo|launch|janitor" >&2
+    echo "usage: $0 apply|undo|wow-apply|wow-undo|launch|local-launch|janitor" >&2
     exit 2
     ;;
 esac

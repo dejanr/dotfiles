@@ -18,6 +18,14 @@ in
   config = mkIf cfg.enable {
     home.packages = [ sunshineDisplay ];
 
+    xdg.desktopEntries.wow-forever = {
+      name = "WoW Forever";
+      exec = "${sunshineDisplay}/bin/sunshine-display local-launch";
+      icon = "${./sunshine/wow-forever.png}";
+      terminal = false;
+      categories = [ "Game" ];
+    };
+
     home.activation.wowForeverLauncher = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       $DRY_RUN_CMD install -Dm644 ${sunshineDisplay}/share/sunshine-display/launch-wowf.bat "$HOME/.local/share/Steam/steamapps/compatdata/3125386889/pfx/drive_c/launch-wowf.bat"
     '';
