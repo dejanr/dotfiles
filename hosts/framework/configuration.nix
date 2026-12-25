@@ -242,6 +242,10 @@ in
     roles = {
       ctf.enable = true;
       dev.enable = true;
+      dejli-dev = {
+        enable = true;
+        devUrl = "https://framework.cat-vimba.ts.net";
+      };
       desktop.enable = true;
       games.enable = true;
       multimedia.enable = true;

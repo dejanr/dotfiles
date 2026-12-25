@@ -202,6 +202,10 @@
     roles = {
       ctf.enable = true;
       dev.enable = true;
+      dejli-dev = {
+        enable = true;
+        devUrl = "https://omega.cat-vimba.ts.net";
+      };
       i3.enable = true;
       desktop.enable = true;
       games.enable = true;
