@@ -3,6 +3,7 @@
   inputs,
   lib,
   osConfig,
+  pkgs,
   ...
 }:
 
@@ -12,11 +13,16 @@ in
 {
   imports = [ inputs.rex.homeManagerModules.default ];
 
-  options.modules.home.cli.rex.enable = lib.mkEnableOption "the personal Rex server";
+  options.modules.home.cli.rex.enable = lib.mkEnableOption "Rex, with a personal server on Linux";
 
   config = lib.mkIf cfg.enable {
-    programs.rex.sshGuard = lib.mkDefault config.programs.ssh.enable;
-    services.rex = {
+    programs.rex = {
+      enable = true;
+      sshGuard = lib.mkDefault config.programs.ssh.enable;
+    };
+
+    # On macOS the Rex app runs the server.
+    services.rex = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       enable = true;
       tailscale = {
         enable = true;

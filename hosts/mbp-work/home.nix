@@ -104,6 +104,7 @@
     home.cli.zsh.enable = true;
     home.cli.ps-kill.enable = true;
     home.cli.podman.enable = true;
+    home.cli.rex.enable = true;
 
     # darwin
     darwin.gui.aerospace.enable = true;
