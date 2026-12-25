@@ -103,6 +103,7 @@
     home.cli.tmux.enable = true;
     home.cli.zsh.enable = true;
     home.cli.ps-kill.enable = true;
+    home.cli.podman.enable = true;
 
     # darwin
     darwin.gui.aerospace.enable = true;
