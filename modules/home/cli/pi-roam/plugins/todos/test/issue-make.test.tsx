@@ -69,6 +69,12 @@ it("makes an issue from the board on a phone, then on a desktop", async () => {
 	const page = await opened(PHONE);
 	board(page);
 	await newIssue(page);
+	// Options start folded: only the description shows until More options opens.
+	const description = (await page.screen.findByLabelText("Description")) as HTMLTextAreaElement;
+	assert.equal(document.querySelector("[data-todos-make-status]"), null);
+	const more = await page.screen.findByRole("button", { name: "More options" });
+	assert.equal(more.getAttribute("aria-expanded"), "false");
+	await page.user.click(more);
 	// A phone: the sheet is the drawer, the form's rows the phone's taller ones.
 	await shown('[data-sheet-frame="drawer"]');
 	assert.equal((await shown('[data-todos-make-status="backlog"]')).dataset.narrow, "");
@@ -82,7 +88,7 @@ it("makes an issue from the board on a phone, then on a desktop", async () => {
 	await page.user.click(await shown('[data-pick-sheet] [data-pick-option="high"]'));
 	await shown('[data-todos-make-priority="high"]');
 	await page.user.type(await page.screen.findByLabelText("Assignee"), "  Ann ");
-	await page.user.type(await page.screen.findByLabelText("Description"), "Fit the form{Enter}to a phone");
+	await page.user.type(description, "Fit the form{Enter}to a phone");
 	await page.user.click(await shown("[data-things-make-go]"));
 	await waitFor(() =>
 		assert.deepEqual(makes(page), [
@@ -97,10 +103,12 @@ it("makes an issue from the board on a phone, then on a desktop", async () => {
 	await waitFor(() => assert.ok(page.history.url.includes(made), page.history.url));
 	await waitFor(() => assert.equal(document.querySelector("[data-todos-make]"), null));
 
-	// A desktop: the sheet is the modal, the rows open a menu of the choices.
+	// A desktop: the sheet is the modal, the rows open a menu of the choices (folded again until More options).
 	page.behavior.setViewport(DESKTOP);
 	await newIssue(page);
 	await shown('[data-sheet-frame="modal"]');
+	assert.equal(document.querySelector("[data-todos-make-status]"), null);
+	await page.user.click(await page.screen.findByRole("button", { name: "More options" }));
 	assert.equal((await shown('[data-todos-make-status="backlog"]')).dataset.narrow, undefined);
 	await page.user.click(await shown("[data-todos-make-status]"));
 	await page.user.click(await page.screen.findByRole("menuitemradio", { name: "In progress" }));
@@ -136,6 +144,11 @@ it("starts from a Make request's prefill and stays usable at every breakpoint", 
 		/>,
 	);
 	await shown('[data-todos-make-status="review"]');
+	// The prefill's non-default options keep the options open.
+	assert.equal(
+		(await page.screen.findByRole("button", { name: "More options" })).getAttribute("aria-expanded"),
+		"true",
+	);
 	await waitFor(() =>
 		assert.deepEqual(states.at(-1), {
 			kind: "ready",
@@ -206,5 +219,57 @@ it("starts from a Make request's prefill and stays usable at every breakpoint", 
 			input: { status: "review", priority: "low", description: "Review the copy" },
 		}),
 	);
+	assert.deepEqual(page.errors, []);
+});
+
+it("folds the options away by default and keeps what was chosen", async () => {
+	const page = await opened(DESKTOP);
+	const states: MakeState<unknown>[] = [];
+	page.render(
+		<IssueMake
+			workspace={pi}
+			blocked={false}
+			onState={(state) => {
+				states.push(state);
+			}}
+		/>,
+	);
+	// Collapsed: only the description shows, and the form is ready with the defaults.
+	const description = (await page.screen.findByLabelText("Description")) as HTMLTextAreaElement;
+	assert.equal(document.querySelector("[data-todos-make-status]"), null);
+	assert.equal(document.querySelector("[data-todos-make-priority]"), null);
+	assert.equal(document.querySelector("[data-todos-make-assignee]"), null);
+	const more = await page.screen.findByRole("button", { name: "More options" });
+	assert.equal(more.getAttribute("aria-expanded"), "false");
+	await waitFor(() =>
+		assert.deepEqual(states.at(-1), { kind: "ready", input: { status: "backlog", priority: "medium" } }),
+	);
+	await page.user.type(description, "Just the description");
+	// Open: the rows show, and a pick changes what is sent.
+	await page.user.click(more);
+	await shown('[data-todos-make-status="backlog"]');
+	assert.equal(more.getAttribute("aria-expanded"), "true");
+	await page.user.click(await shown("[data-todos-make-status]"));
+	await page.user.click(await page.screen.findByRole("menuitemradio", { name: "Todo" }));
+	await shown('[data-todos-make-status="todo"]');
+	await page.user.type(await page.screen.findByLabelText("Assignee"), "Ann");
+	await waitFor(() =>
+		assert.deepEqual(states.at(-1), {
+			kind: "ready",
+			input: { status: "todo", priority: "medium", assignee: "Ann", description: "Just the description" },
+		}),
+	);
+	// Fold it again: the rows go, the choices stay.
+	await page.user.click(more);
+	await waitFor(() => assert.equal(document.querySelector("[data-todos-make-status]"), null));
+	assert.equal(more.getAttribute("aria-expanded"), "false");
+	assert.deepEqual(states.at(-1), {
+		kind: "ready",
+		input: { status: "todo", priority: "medium", assignee: "Ann", description: "Just the description" },
+	});
+	// Opening it again shows them.
+	await page.user.click(more);
+	await shown('[data-todos-make-status="todo"]');
+	assert.equal(((await page.screen.findByLabelText("Assignee")) as HTMLInputElement).value, "Ann");
 	assert.deepEqual(page.errors, []);
 });
