@@ -6,12 +6,14 @@ import { LayersIcon, TaskAltIcon, thingPage, workspacePage } from "@earendil-wor
 import { CodingRailRows, CodingRailSections } from "@earendil-works/pi-roam/v1/web/coding";
 import { BOARD_READ, BoardScreen } from "./board.tsx";
 import { TODOS_ROWS, TODOS_SECTION } from "./coding.tsx";
+import { todosCommands } from "./commands.ts";
 import { Board, BoardView, IssueKind, IssueView } from "./contract.ts";
 import { IssueMake } from "./issue-make.tsx";
 import { ISSUE_READ, IssueScreen } from "./issue-view.tsx";
 import { messages } from "./messages.ts";
 
 export default defineFacet((_host, self) => {
+	todosCommands(self);
 	thingPage(self, IssueKind, {
 		title: messages.message("kindTitle"),
 		icon: TaskAltIcon,

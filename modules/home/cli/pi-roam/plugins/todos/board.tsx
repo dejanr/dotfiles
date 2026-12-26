@@ -10,6 +10,7 @@ import {
 	ErrorLine,
 	type Hold,
 	useAction,
+	useCommand,
 	useHeldEach,
 	useLinks,
 	useMessages,
@@ -18,6 +19,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { StartComposer } from "@earendil-works/pi-roam/v1/web/coding";
 import { useState } from "react";
+import { NewIssue } from "./commands.ts";
 import { IssueKind, STATUSES } from "./contract.ts";
 import { PRIORITY_LABEL, STATUS_LABEL } from "./labels.ts";
 import { messages } from "./messages.ts";
@@ -36,6 +38,7 @@ export function BoardScreen({ workspace, held }: WorkspaceViewProps<typeof BOARD
 	const issues = useThings(workspace, { kind: IssueKind });
 	const [adding, setAdding] = useState(false);
 	const [chatting, setChatting] = useState(false);
+	useCommand(NewIssue, adding ? undefined : () => setAdding(true));
 	const rows = issues.kind === "ready" ? issues.rows : [];
 	const chats = held.data.children.rows.filter((row) => row.kind === SessionWorkspace.name);
 	// One hold per issue, live: its status picks its column, its priority and assignee show on its card.

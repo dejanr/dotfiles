@@ -89,12 +89,14 @@ it("makes an issue from the board on a phone, then on a desktop", async () => {
 	await shown('[data-todos-make-priority="high"]');
 	await page.user.type(await page.screen.findByLabelText("Assignee"), "  Ann ");
 	await page.user.type(description, "Fit the form{Enter}to a phone");
+	// The title is proposed from the description's first line until the person renames it.
+	await page.screen.findByRole("heading", { name: "Fit the form" });
 	await page.user.click(await shown("[data-things-make-go]"));
 	await waitFor(() =>
 		assert.deepEqual(makes(page), [
 			{
 				kind: IssueKind.name,
-				name: "Issue",
+				name: "Fit the form",
 				input: { status: "todo", priority: "high", assignee: "Ann", description: "Fit the form\nto a phone" },
 			},
 		]),
@@ -107,6 +109,8 @@ it("makes an issue from the board on a phone, then on a desktop", async () => {
 	page.behavior.setViewport(DESKTOP);
 	await newIssue(page);
 	await shown('[data-sheet-frame="modal"]');
+	// The made issue cleared its draft: the form starts blank again.
+	assert.equal(((await page.screen.findByLabelText("Description")) as HTMLTextAreaElement).value, "");
 	assert.equal(document.querySelector("[data-todos-make-status]"), null);
 	await page.user.click(await page.screen.findByRole("button", { name: "More options" }));
 	assert.equal((await shown('[data-todos-make-status="backlog"]')).dataset.narrow, undefined);
@@ -163,6 +167,7 @@ it("starts from a Make request's prefill and stays usable at every breakpoint", 
 	await waitFor(() =>
 		assert.deepEqual(states.at(-1), {
 			kind: "ready",
+			name: "Review the copy",
 			input: { status: "review", priority: "low", assignee: "Bo", description: "Review the copy" },
 		}),
 	);
@@ -207,6 +212,7 @@ it("starts from a Make request's prefill and stays usable at every breakpoint", 
 			states.at(-1),
 			{
 				kind: "ready",
+				name: "Review the copy",
 				input: { status: "review", priority: "low", assignee: "Bo", description: "Review the copy" },
 			},
 			where,
@@ -216,6 +222,7 @@ it("starts from a Make request's prefill and stays usable at every breakpoint", 
 	await waitFor(() =>
 		assert.deepEqual(states.at(-1), {
 			kind: "ready",
+			name: "Review the copy",
 			input: { status: "review", priority: "low", description: "Review the copy" },
 		}),
 	);
@@ -256,6 +263,7 @@ it("folds the options away by default and keeps what was chosen", async () => {
 	await waitFor(() =>
 		assert.deepEqual(states.at(-1), {
 			kind: "ready",
+			name: "Just the description",
 			input: { status: "todo", priority: "medium", assignee: "Ann", description: "Just the description" },
 		}),
 	);
@@ -265,11 +273,72 @@ it("folds the options away by default and keeps what was chosen", async () => {
 	assert.equal(more.getAttribute("aria-expanded"), "false");
 	assert.deepEqual(states.at(-1), {
 		kind: "ready",
+		name: "Just the description",
 		input: { status: "todo", priority: "medium", assignee: "Ann", description: "Just the description" },
 	});
 	// Opening it again shows them.
 	await page.user.click(more);
 	await shown('[data-todos-make-status="todo"]');
 	assert.equal(((await page.screen.findByLabelText("Assignee")) as HTMLInputElement).value, "Ann");
+	assert.deepEqual(page.errors, []);
+});
+
+it("keeps a draft across closing the sheet and 48rem, and clears it on make", async () => {
+	const page = await opened(PHONE);
+	board(page);
+	// The New issue command (C) opens the sheet on the issue's make form.
+	await page.user.keyboard("c");
+	await shown(`[data-things-make-step="${IssueKind.name}"] [data-todos-make]`);
+	const description = (await page.screen.findByLabelText("Description")) as HTMLTextAreaElement;
+	await page.user.type(description, "Fix login{Enter}Second line");
+	await page.screen.findByRole("heading", { name: "Fix login" });
+	await page.user.click(await page.screen.findByRole("button", { name: "More options" }));
+	await page.user.click(await shown("[data-todos-make-status]"));
+	await page.user.click(await shown('[data-pick-sheet] [data-pick-option="todo"]'));
+	await shown('[data-todos-make-status="todo"]');
+	await page.user.type(await page.screen.findByLabelText("Assignee"), "Ann");
+	// Closing the sheet keeps the draft; reopening finds the fields, the open options and the proposed title.
+	await page.user.click(await shown("[data-sheet-close]"));
+	await waitFor(() => assert.equal(document.querySelector("[data-todos-make]"), null));
+	await newIssue(page);
+	assert.equal(
+		((await page.screen.findByLabelText("Description")) as HTMLTextAreaElement).value,
+		"Fix login\nSecond line",
+	);
+	assert.equal(((await page.screen.findByLabelText("Assignee")) as HTMLInputElement).value, "Ann");
+	await shown('[data-todos-make-status="todo"]');
+	assert.equal(
+		(await page.screen.findByRole("button", { name: "More options" })).getAttribute("aria-expanded"),
+		"true",
+	);
+	await page.screen.findByRole("heading", { name: "Fix login" });
+	// Crossing 48rem while the sheet is open remounts the built-in frame; the draft keeps the fields.
+	page.behavior.setViewport(DESKTOP);
+	await shown('[data-sheet-frame="modal"]');
+	await waitFor(() =>
+		assert.equal((page.screen.getByLabelText("Description") as HTMLTextAreaElement).value, "Fix login\nSecond line"),
+	);
+	assert.equal(((await page.screen.findByLabelText("Assignee")) as HTMLInputElement).value, "Ann");
+	await shown('[data-todos-make-status="todo"]');
+	await page.screen.findByRole("heading", { name: "Fix login" });
+	// Make sends the draft and clears it: the next New issue starts blank again.
+	await page.user.click(await shown("[data-things-make-go]"));
+	await waitFor(() => assert.equal(makes(page).length, 1));
+	await waitFor(() => assert.equal(document.querySelector("[data-todos-make]"), null));
+	page.behavior.setViewport(PHONE);
+	await newIssue(page);
+	assert.equal(((await page.screen.findByLabelText("Description")) as HTMLTextAreaElement).value, "");
+	assert.equal(document.querySelector("[data-todos-make-status]"), null);
+	assert.equal(
+		(await page.screen.findByRole("button", { name: "More options" })).getAttribute("aria-expanded"),
+		"false",
+	);
+	assert.deepEqual(makes(page), [
+		{
+			kind: IssueKind.name,
+			name: "Fix login",
+			input: { status: "todo", priority: "medium", assignee: "Ann", description: "Fix login\nSecond line" },
+		},
+	]);
 	assert.deepEqual(page.errors, []);
 });
