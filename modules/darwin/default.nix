@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   ...
 }:
@@ -14,7 +15,7 @@ in
 
   security.pki.certificateFiles = [ ../../certs/caddy-local-root.crt ];
 
-  system.activationScripts.dejliDevHosts.text = ''
+  system.activationScripts.postActivation.text = lib.mkAfter ''
     if ! grep -q "dejli.framework" /etc/hosts; then
       cat >> /etc/hosts <<'EOF'
 
@@ -24,6 +25,9 @@ in
     EOF
       dscacheutil -flushcache
       killall -HUP mDNSResponder || true
+    fi
+    if ! security find-certificate -a -c "Caddy Local Authority - 2026 ECC Root" /Library/Keychains/System.keychain >/dev/null 2>&1; then
+      security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ${../../certs/caddy-local-root.crt}
     fi
   '';
 
