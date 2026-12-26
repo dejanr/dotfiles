@@ -48,10 +48,8 @@ npm run check   # needs Node 26.15.1+ for `pi-roam plugin check` (the flake's no
 
 ## Use
 
-The plugin lives in this dotfiles repository, loaded on every machine by `modules/home/cli/pi-roam.nix`
-(`pi.json`'s `plugins.sources`). For live edits without a rebuild, install the folder as a source on the running Pi:
-
-```sh
-pi-roam plugin install ~/.dotfiles/modules/home/cli/pi-roam/plugins/review --yes
-pi-roam apply
-```
+`modules/home/cli/pi-roam/plugins.nix` packages this folder for the Pi's own plugin root
+(`~/.config/pi/server/<name>/plugins/review`): the manifest, the TypeScript facets and the docs, without the
+development files (`package.json`, lockfile, tsconfig, biome, tests, node_modules). The running Pi loads it by Apply
+with no `npm install` and no per-plugin install; a rebuild (`nixos-rebuild switch`, `nix-darwin`) installs it on every
+machine. After editing the plugin here, rebuild to see the change on the Pi.

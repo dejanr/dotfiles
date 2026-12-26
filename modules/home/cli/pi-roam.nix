@@ -11,6 +11,9 @@ let
   piRoam = import ./pi-roam/package.nix {
     inherit pkgs lib;
   };
+  piRoamPlugins = import ./pi-roam/plugins.nix {
+    inherit pkgs lib;
+  };
   piRoamCli =
     if cfg.publicHosts == [ ] then
       piRoam
@@ -51,10 +54,11 @@ in
       # Plugins off on every machine (the Plugins page's switches: reproducible, not per-Pi).
       plugins = {
         off = [ "pi.onboarding" ];
-        # Local plugin sources kept in this repository, loaded from the checkout on every machine.
-        sources = [ "${config.home.homeDirectory}/.dotfiles/modules/home/cli/pi-roam/plugins/review" ];
       };
     };
+
+    # The plugins of this repository, in the Pi's own plugin folder: loaded by Apply, no install per machine.
+    xdg.configFile."pi/server/default/plugins/review".source = piRoamPlugins.review;
 
     systemd.user.services.pi-roam = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       Unit = {
