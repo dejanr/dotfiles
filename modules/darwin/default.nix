@@ -12,6 +12,21 @@ in
     ./ci.nix
   ];
 
+  security.pki.certificateFiles = [ ../../certs/caddy-local-root.crt ];
+
+  system.activationScripts.dejliDevHosts.text = ''
+    if ! grep -q "dejli.framework" /etc/hosts; then
+      cat >> /etc/hosts <<'EOF'
+
+    # dejli dev origins
+    100.77.205.71 dejli.framework dejan.ranisavljevic.framework roam.dejli.framework
+    100.76.1.33 dejli.omega dejan.ranisavljevic.omega roam.dejli.omega
+    EOF
+      dscacheutil -flushcache
+      killall -HUP mDNSResponder || true
+    fi
+  '';
+
   nix = {
     enable = false;
     settings = {
