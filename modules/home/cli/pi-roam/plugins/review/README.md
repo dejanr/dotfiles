@@ -35,6 +35,12 @@ ends a turn with a message and no tool call it sends that report into the sessio
 input (`SessionControl.send`, author `Review`), so the review loop starts without a person relaying. The watch keeps
 the time of the last told message (told once), `dejan__review__work__watch` re-registers, `done` unwatches.
 
+Fifth slice: the picker (`picker.ts`, contract `dejan.review.picker`). `dejan__review__work__pickup({ workspace,
+repo? })` registers a Todos board for the session; the server loop lists the board's issues (`dejan.todos.issue`) and,
+for each issue the session was not told of yet, sends it into the session as a plugin input (`Review`) — the agent
+reads it, and if it is in `todo`, starts the work (`dejan__review__work__start`) and moves the issue to `in-progress`.
+`dejan__review__work__unpickup` stops picking a board.
+
 The tools are behind code mode and switchable per place in Settings (the plugin's tools kind, one switch per tool,
 `Use` gives the agents those switched on).
 

@@ -233,3 +233,34 @@ export const Watcher = reviewPlugin.remote("watcher", {
 		list: method(obj({}), arr(WatchRow)),
 	},
 });
+
+/** One picked board: its workspace, the repository its work is for, and the Pi session told of new issues. */
+export const PickRow = obj({
+	board: described(str(), "The board's workspace id."),
+	repo: described(str(), "The git repository folder the board's work is for."),
+	session: described(str(), "The Pi session told when a new issue appears on the board."),
+});
+
+/** One picked board (see `PickRow`). */
+export type PickRow = Static<typeof PickRow>;
+
+/**
+ * The picker, served on the server: the boards a session's agents picked up new issues from. The server's loop lists
+ * the board's `dejan.todos.issue` things and, when one appears that the session was not told of yet, sends the issue
+ * into the session's main conversation as a plugin input.
+ */
+export const Picker = reviewPlugin.remote("picker", {
+	version: 1,
+	params: {},
+	hostAddress: () => Server(),
+	admission: obj({ session: SessionId }),
+	state: {},
+	methods: {
+		/** Picks a board for the calling session: new issues on `board` are told to it, for work in `repo`. */
+		pick: method(obj({ board: str({ min: 1, max: 200 }), repo: str({ min: 1, max: 4096 }) })),
+		/** Stops picking `board` and forgets the issues already told of on it. */
+		unpick: method(obj({ board: str({ min: 1, max: 200 }) })),
+		/** Lists the picked boards. */
+		list: method(obj({}), arr(PickRow)),
+	},
+});

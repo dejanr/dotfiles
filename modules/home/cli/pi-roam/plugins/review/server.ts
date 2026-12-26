@@ -17,6 +17,7 @@ import {
 	WorkKind,
 	WorkStatus,
 } from "./contract.ts";
+import { servePicker } from "./picker.ts";
 import { reviewPlugin } from "./plugin.ts";
 import { serveWatcher } from "./watcher.ts";
 
@@ -74,6 +75,7 @@ const LessonDetails = reviewPlugin.thingValue(LessonKind, "lesson-details", {
 export default defineFacet((host) => {
 	serveToolSwitches(host, ReviewToolsKind, REVIEW_SWITCHES, ReviewSwitches);
 	serveWatcher(host);
+	servePicker(host);
 
 	thingServer(host, WorkKind, {
 		values: [WorkDetails],

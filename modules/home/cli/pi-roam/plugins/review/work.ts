@@ -32,7 +32,7 @@ import {
 	type SessionObjects,
 	WORKSPACE_FROM,
 } from "@earendil-works/pi-roam/v1/worker/harness";
-import { Watcher, WORK_FIELD_MAX, WorkId, WorkKind, WorkStatus } from "./contract.ts";
+import { Picker, Watcher, WORK_FIELD_MAX, WorkId, WorkKind, WorkStatus } from "./contract.ts";
 import { readTranscript, TranscriptMessage } from "./pi-session.ts";
 import { envOf, run, sendText, tmux, tmuxMust, waitUntilQuiet } from "./tmux.ts";
 
@@ -49,7 +49,7 @@ const WORK_FROM = `\`work\` from ${agentTool(Workspace.name, "things")} or start
 
 /** The work tools of a session's agents. */
 export function workTools(here: SessionObjects["here"]) {
-	return [startTool(here), showTool(), setStatusTool(), evidenceTool(), watchTool()];
+	return [startTool(here), showTool(), setStatusTool(), evidenceTool(), watchTool(), pickupTool(), unpickupTool()];
 }
 
 /** Runs `git <args>` on the environment's machine. */
@@ -395,5 +395,61 @@ function watchTool() {
 					return { tmux: tmuxName, folder };
 				}, context),
 			),
+	});
+}
+
+/** What `dejan__review__work__pickup` answers. */
+const PickupAnswer = obj({
+	board: described(str(), "The picked board's workspace id."),
+	repo: described(str(), "The repository its work is for."),
+});
+
+/** `dejan__review__work__pickup`: picks a Todos board for this session: new issues on it are told to it. */
+function pickupTool() {
+	return defineTool({
+		name: "pickup",
+		description:
+			"Picks a Todos board for your session: when a new issue appears on the board (a `dejan.todos.issue` thing), " +
+			"this session's agent receives a message about it and starts the work when the issue is in `todo`. " +
+			`\`workspace\` is the board's workspace id (a place, ${WORKSPACE_FROM}); \`repo\` the git repository the ` +
+			"board's work is in (left out: your working folder). Answers `{ board, repo }`.",
+		parameters: obj({
+			workspace: described(WorkspaceId, `The board's workspace id: ${WORKSPACE_FROM}.`),
+			repo: opt(
+				described(
+					str({ min: 1, max: 4096 }),
+					"The git repository folder the board's work is in; left out: your working folder.",
+				),
+			),
+		}),
+		structuredOutputSchema: PickupAnswer,
+		execute: async ({ workspace, repo }, api, context) => {
+			const folder = repo ?? envOf(api).cwd;
+			await chord(async (ctx) => {
+				await (await ctx.get(Picker, {})).pick({ board: workspace, repo: folder }, ctx);
+			}, context);
+			return answered({ board: workspace, repo: folder });
+		},
+	});
+}
+
+/** What `dejan__review__work__unpickup` answers. */
+const UnpickupAnswer = obj({ board: described(str(), "The board no longer picked.") });
+
+/** `dejan__review__work__unpickup`: stops picking a Todos board and forgets the issues already told of on it. */
+function unpickupTool() {
+	return defineTool({
+		name: "unpickup",
+		description:
+			"Stops picking a Todos board for your session and forgets the issues already told of on it " +
+			`(\`workspace\`: the board's workspace id, ${WORKSPACE_FROM}). Answers \`{ board }\`.`,
+		parameters: obj({ workspace: described(WorkspaceId, `The board's workspace id: ${WORKSPACE_FROM}.`) }),
+		structuredOutputSchema: UnpickupAnswer,
+		execute: async ({ workspace }, _api, context) => {
+			await chord(async (ctx) => {
+				await (await ctx.get(Picker, {})).unpick({ board: workspace }, ctx);
+			}, context);
+			return answered({ board: workspace });
+		},
 	});
 }

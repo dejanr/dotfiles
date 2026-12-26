@@ -21,11 +21,18 @@ what to read, what to check against the evidence, how to answer, and what to kee
   (ends a turn with a message and no tool call: an answer, a report, a question), sends that message into this
   session as a plugin input (`Review`) — the next step of the loop below starts from it without a person relaying.
   `dejan__review__work__watch` re-registers a work item if needed; moving the work item to `done` stops the watch.
+- The **picker** (`dejan.review.picker`, server-side): `dejan__review__work__pickup` registers a Todos board for the
+  session; every few seconds the server lists the board's issues (`dejan.todos.issue`) and, when one appears the
+  session was not told of yet, sends it into this session as a plugin input (`Review`). The session's agent reads it
+  (`dejan__todos__issue__read`); if it is in `todo` it starts the work (`dejan__review__work__start`, with the issue
+  as `issue`) and moves the issue to `in-progress` (`dejan__todos__issue__move`). `dejan__review__work__unpickup` stops
+  picking a board. The session's agents need a role at the board's place (Participant at the project) to read and move
+  its issues.
 
 ## The loop
 
-A report from the watcher starts the loop at step 3 (the coding agent's message is the claim to validate); a person's
-request to review starts it at step 1.
+A report from the watcher starts the loop at step 3 (the coding agent's message is the claim to validate); an issue
+from the picker starts it at step 1 (the work item is started first); a person's request to review starts it at step 1.
 
 1. **Pick up the work.** Read the work item (`dejan__review__work__show`), and the issue or description it names when
    there is one. Move its status to `review` if it is not there yet.
