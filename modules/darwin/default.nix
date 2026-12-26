@@ -26,9 +26,7 @@ in
       dscacheutil -flushcache
       killall -HUP mDNSResponder || true
     fi
-    if ! security find-certificate -a -c "Caddy Local Authority - 2026 ECC Root" /Library/Keychains/System.keychain >/dev/null 2>&1; then
-      security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ${../../certs/caddy-local-root.crt}
-    fi
+    security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ${../../certs/caddy-local-root.crt} || true
   '';
 
   nix = {
