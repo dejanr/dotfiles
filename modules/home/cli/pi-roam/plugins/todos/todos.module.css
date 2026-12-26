@@ -117,8 +117,8 @@
 	gap: var(--semantic-dimension-space-gap-x-small);
 }
 
-/* The make form (issue-make.tsx): its rows, then the description across the sheet, its label at the rows' inset. As
- * wide as the sheet, held to a reading width where a wider frame draws it. */
+/* The make form (issue-make.tsx): the description across the sheet with its label at the rows' inset, then the folded
+ * option rows behind "More options". As wide as the sheet, held to a reading width where a wider frame draws it. */
 .make {
 	display: flex;
 	flex-direction: column;
@@ -145,10 +145,25 @@
 	max-block-size: calc(15lh + var(--describe-padding));
 }
 
+/* The options toggle at the form's start; a phone gives it the rows' 48px target. */
+.more {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.moreTrigger {
+	align-self: flex-start;
+}
+
 @media (width < 48rem) {
 	.describeText {
 		max-block-size: calc(10lh + var(--describe-padding));
 		resize: none;
+	}
+
+	.moreTrigger {
+		min-block-size: var(--semantic-dimension-size-x-large);
 	}
 }
 
