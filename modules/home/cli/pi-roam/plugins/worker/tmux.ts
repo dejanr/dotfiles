@@ -153,14 +153,18 @@ export async function waitUntilQuiet(
 	let since = started;
 	for (;;) {
 		const text = await capturePane(env, target, 15, context);
-		if (text !== last) {
+		if (text.includes("Startup is still in progress")) {
+			// pi is still loading its extensions: not ready, however quiet the screen is.
+			last = text;
+			since = Date.now();
+		} else if (text !== last) {
 			last = text;
 			since = Date.now();
 		} else if (Date.now() - since >= QUIET_MS) {
 			return text;
 		}
 		if (Date.now() - started > timeoutMs) {
-			throw invalid("args", `review: ${target} did not settle within ${Math.round(timeoutMs / 1000)}s`);
+			throw invalid("args", `worker: ${target} did not settle within ${Math.round(timeoutMs / 1000)}s`);
 		}
 		await sleep(POLL_MS, context);
 	}
