@@ -32,10 +32,7 @@ in
         ../../../certs/caddy-local-root.crt
       ];
 
-      networking.extraHosts = optionalString cfg.blocklist.enable hostsContent + ''
-        127.0.0.1 dej.li.dev
-        127.0.0.1 dejan.ranisavljevic.com.dev
-      '';
+      networking.extraHosts = optionalString cfg.blocklist.enable hostsContent;
     }
     (mkIf config.services.caddy.enable {
       age.secrets.caddy_local_root_key = {

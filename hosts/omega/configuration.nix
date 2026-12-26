@@ -86,40 +86,6 @@
       globalConfig = ''
         http_port 43080
       '';
-      virtualHosts = {
-        "dej.li.dev:43443" = {
-          extraConfig = ''
-            tls internal
-            handle /swagger {
-              redir /swagger/ 308
-            }
-            handle_path /swagger/* {
-              reverse_proxy localhost:43104
-            }
-            handle /api/swagger.json {
-              reverse_proxy localhost:43104
-            }
-            handle /auth/swagger.json {
-              reverse_proxy localhost:43104
-            }
-            handle /auth/* {
-              reverse_proxy localhost:43101
-            }
-            handle /api/* {
-              reverse_proxy localhost:43102
-            }
-            handle {
-              reverse_proxy localhost:43100
-            }
-          '';
-        };
-        "dejan.ranisavljevic.com.dev:43443" = {
-          extraConfig = ''
-            tls internal
-            reverse_proxy localhost:43103
-          '';
-        };
-      };
     };
 
     tailscale = {
@@ -140,6 +106,14 @@
     script = ''
       flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     '';
+  };
+
+  networking.hosts = {
+    "100.77.205.71" = [
+      "dejli.framework"
+      "dejan.ranisavljevic.framework"
+      "roam.dejli.framework"
+    ];
   };
 
   networking.firewall.allowedTCPPorts = [ 22000 ];
@@ -204,7 +178,11 @@
       dev.enable = true;
       dejli-dev = {
         enable = true;
-        devUrl = "https://omega.cat-vimba.ts.net";
+        devUrl = "https://dejli.omega";
+        cookieDomain = ".dejli.omega";
+        roamUrl = "https://roam.dejli.omega";
+        tailscaleServe = false;
+        bindAddress = "100.76.1.33";
       };
       i3.enable = true;
       desktop.enable = true;
