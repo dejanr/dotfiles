@@ -82,6 +82,8 @@ pkgs.buildNpmPackage (finalAttrs: {
     # Pi Roam rejects reverse-proxy Host headers until they are added in Settings; seed the store from the host profile.
     substituteInPlace plugins/public-address/store.ts \
       --replace-fail 'initial: () => ({ hosts: [] }),' 'initial: () => ({ hosts: (process.env.PI_ROAM_PUBLIC_HOSTS ?? "").split(",").flatMap((entry) => { const host = hostOf(entry); return host === undefined ? [] : [host]; }), }),'
+    substituteInPlace dist/main.js \
+      --replace-fail 'async function opening(dataDir){let link=await ownerLink(dataDir);return link===void 0?"":`. Open ''${link}`}' 'async function opening(dataDir){let link=await ownerLink(dataDir);if(link!==void 0){let origin=(process.env.PI_ROAM_PUBLIC_ORIGIN??"").trim();if(origin===""){let host=(process.env.PI_ROAM_PUBLIC_HOSTS??"").split(",").map(s=>s.trim()).find(Boolean);if(host!==void 0)origin="https://"+host}if(origin!==""){origin=origin.endsWith("/")?origin.slice(0,-1):origin;try{let u=new URL(link);if(u.hostname==="127.0.0.1"||u.hostname==="localhost"||u.hostname==="[::1]")link=origin+u.pathname+u.search+u.hash}catch{}}}return link===void 0?"":`. Open ''${link}`}'
   '';
 
   postInstall = ''

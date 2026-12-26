@@ -11,6 +11,20 @@ let
   piRoam = import ./pi-roam/package.nix {
     inherit pkgs lib;
   };
+  piRoamCli =
+    if cfg.publicHosts == [ ] then
+      piRoam
+    else
+      pkgs.symlinkJoin {
+        name = "pi-roam-wrapped";
+        paths = [ piRoam ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/pi-roam \
+            --set-default PI_ROAM_PUBLIC_HOSTS "${lib.concatStringsSep "," cfg.publicHosts}" \
+            --set-default PI_ROAM_PUBLIC_ORIGIN "https://${lib.head cfg.publicHosts}"
+        '';
+      };
 in
 {
   options.modules.home.cli.pi-roam = {
@@ -30,7 +44,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ piRoam ];
+    home.packages = [ piRoamCli ];
 
     xdg.configFile."pi/server/default/pi.json".source = jsonFormat.generate "pi-roam-pi.json" {
       port = cfg.port;
@@ -43,7 +57,7 @@ in
         After = [ "network-online.target" ];
       };
       Service = {
-        ExecStart = "${piRoam}/bin/pi-roam server";
+        ExecStart = "${piRoamCli}/bin/pi-roam server";
         Restart = "on-failure";
         RestartSec = "5s";
         Environment =
@@ -61,7 +75,7 @@ in
       enable = true;
       config = {
         ProgramArguments = [
-          "${piRoam}/bin/pi-roam"
+          "${piRoamCli}/bin/pi-roam"
           "server"
         ];
         RunAtLoad = true;
