@@ -7,9 +7,10 @@ reports. No per-project configuration: the repository is the session's folder, t
 
 - `dejan.worker.work` (`dejan__worker__work__start`, `__show`, `__set-status`, `__watch`, `__evidence`, `__pickup`,
   `__unpickup`): a work item — tmux session, worktree folder, branch, repo, Todos issue id, status. `start` makes the
-  worktree `~/worktrees/<repo>/<branch>`, the tmux session (`editor` + `pi`), types the prompt into the pi window and
-  records the work item (and watches it); `evidence` gathers the worktree's git facts and the coding agent's last
-  transcript messages for the review.
+  worktree `~/worktrees/<repo>/<branch>`, copies the repository's `.pi/` files the worktree lacks (its `model.json` for
+  the directory-model extension, project skills and extensions), the tmux session (`editor` + `pi`), types the prompt
+  into the pi window and records the work item (and watches it); `evidence` gathers the worktree's git facts and the
+  coding agent's last transcript messages for the review.
 - `dejan.worker.tools` (`dejan__worker__tools__sessions`, `__read`, `__send`, `__transcript`): the tmux bridge —
   list sessions and windows, read a window, type into it (bracketed paste), read the pi coding agent's transcript.
 - `dejan.worker.watcher` (server-side): the loop that reads the watched coding agents' transcripts and tells the session

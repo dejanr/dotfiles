@@ -140,7 +140,24 @@ function startTool(here: SessionObjects["here"]) {
 					: ["-C", top, "worktree", "add", "-b", branch, folder, ...(base === undefined ? [] : [base])];
 				const added = await git(env, addArgs, context);
 				if (added.exitCode !== 0) {
-					throw invalid("args", `review: git worktree add failed: ${added.stderr.trim() || "exit"}`);
+					throw invalid("args", `worker: git worktree add failed: ${added.stderr.trim() || "exit"}`);
+				}
+			}
+
+			// The repository's `.pi/` (its `model.json` for the directory-model extension, skills, extensions) is often not
+			// in git: copy what the worktree lacks, so the coding agent starts with the repository's model and resources.
+			const piSource = join(top, ".pi");
+			const hasPi = await env.exists(piSource, context);
+			if (hasPi.ok && hasPi.value) {
+				const piDest = join(folder, ".pi");
+				const madePi = await env.createDir(piDest, { recursive: true }, context);
+				if (!madePi.ok) throw invalid("args", `worker: could not make ${piDest}: ${madePi.error.message}`);
+				const copied = await run(env, ["cp", "-a", "-n", `${piSource}/.`, `${piDest}/`], "cp", context);
+				if (copied.exitCode !== 0) {
+					throw invalid(
+						"args",
+						`worker: could not copy ${piSource} into the worktree: ${copied.stderr.trim() || "exit"}`,
+					);
 				}
 			}
 
