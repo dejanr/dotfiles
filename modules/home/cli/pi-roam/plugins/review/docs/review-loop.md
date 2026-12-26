@@ -21,12 +21,14 @@ what to read, what to check against the evidence, how to answer, and what to kee
   (ends a turn with a message and no tool call: an answer, a report, a question), sends that message into this
   session as a plugin input (`Review`) — the next step of the loop below starts from it without a person relaying.
   `dejan__worker__work__watch` re-registers a work item if needed; moving the work item to `done` stops the watch.
-- The **picker** (`dejan.worker.picker`, server-side): `dejan__worker__work__pickup` registers a Todos board for the
-  session; every few seconds the server lists the board's issues (`dejan.todos.issue`), reads each one's `status`, and
-  tells the session as a plugin input (`Worker`): a new issue with its status (to define and refine it), and an issue
-  moved to `todo` to schedule the work (`dejan__worker__work__start`, with the issue as `issue`) and move it to
-  `in-progress` (`dejan__todos__issue__move`). `dejan__worker__work__unpickup` stops picking a board. The session's
-  agents need a role at the board's place (Participant at the project) to read and move its issues.
+- The **picker** (`dejan.worker.picker`, server-side): every few seconds the server lists the board's issues
+  (`dejan.todos.issue`), reads each one's `status`, and tells the project's **worker session** as a plugin input
+  (`Worker`): a new issue with its status (to define and refine it), and an issue moved to `todo` to schedule the work
+  (`dejan__worker__work__start`, with the issue as `issue`, `repo` left out: the worker's folder) and move it to
+  `in-progress` (`dejan__todos__issue__move`). No setup by a person: a project that has a Todos board gets a session
+  named `Worker` under it (made when absent), Participant at the project for its agents, and the board picked for it.
+  `dejan__worker__work__pickup` / `__unpickup` pick and unpick a board by hand; a session's agents need a role at the
+  board's place to read and move its issues.
 
 ## The loop
 

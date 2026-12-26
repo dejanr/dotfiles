@@ -79,9 +79,11 @@ function startTool(here: SessionObjects["here"]) {
 		parameters: obj({
 			workspace: opt(WorkspaceId),
 			name: opt(described(str({ min: 1, max: WORK_FIELD_MAX }), "The work item's name; left out: the branch.")),
-			repo: described(
-				str({ min: 1, max: 4096 }),
-				"The git repository's folder: a full path, or relative to your working folder.",
+			repo: opt(
+				described(
+					str({ min: 1, max: 4096 }),
+					"The git repository's folder: a full path, or relative to your working folder; left out: your working folder.",
+				),
 			),
 			branch: described(
 				str({ min: 1, max: 200 }),
@@ -105,7 +107,7 @@ function startTool(here: SessionObjects["here"]) {
 		structuredOutputSchema: StartAnswer,
 		execute: async ({ workspace, name, repo, branch, prompt, issue, base }, api, context) => {
 			const env = envOf(api);
-			const repoArg = isAbsolute(repo) ? repo : resolve(env.cwd, repo);
+			const repoArg = repo === undefined ? env.cwd : isAbsolute(repo) ? repo : resolve(env.cwd, repo);
 			const topOut = await git(env, ["-C", repoArg, "rev-parse", "--show-toplevel"], context);
 			if (topOut.exitCode !== 0) {
 				throw invalid("args", `review: ${repo} is no git repository: ${topOut.stderr.trim() || "exit"}`);

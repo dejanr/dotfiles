@@ -14,8 +14,10 @@ reports. No per-project configuration: the repository is the session's folder, t
   list sessions and windows, read a window, type into it (bracketed paste), read the pi coding agent's transcript.
 - `dejan.worker.watcher` (server-side): the loop that reads the watched coding agents' transcripts and tells the session
   when one reports back (an assistant message with text and no tool call).
-- `dejan.worker.picker` (server-side): the loop that lists a picked board's issues (`dejan.todos.issue`), reads their
-  `status`, and tells the session of a new issue and of one moved to `todo` (to schedule the work).
+- `dejan.worker.picker` (server-side): the loop that gives every project with a Todos board its worker (a session named
+  `Worker` under the project, Participant at the project for its agents, the board picked), lists the board's issues
+  (`dejan.todos.issue`), reads their `status`, and tells the worker session of a new issue and of one moved to `todo`
+  (to schedule the work).
 
 The review itself — reviews, lessons, the review loop doc — is the **Review** plugin (`dejan.review`); the board the
 **Todos** plugin (`dejan.todos`). All three live in this repository (`modules/home/cli/pi-roam/plugins/`) and are
