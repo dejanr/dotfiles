@@ -14,7 +14,6 @@ let
   devPort = if portMatch == null then "443" else lib.head portMatch;
   tailscale = lib.getExe' config.services.tailscale.package "tailscale";
   personalHost = "dejan.ranisavljevic.${hostName}";
-  roamHost = "roam.${devHost}";
   bindDirective = lib.optionalString (cfg.bindAddress != null) "bind ${cfg.bindAddress}";
   stackRoutes = ''
     handle /swagger {
@@ -42,11 +41,6 @@ let
   stackSite = ''
     ${bindDirective}
     tls internal
-    ${lib.optionalString (cfg.roamUrl != null) ''
-      handle /roam {
-        redir ${cfg.roamUrl}/ 302
-      }
-    ''}
     ${stackRoutes}
   '';
   httpsSite = extra: ''
@@ -75,18 +69,6 @@ in
       description = "Cookie domain for local auth cookies; empty for host-only cookies.";
     };
 
-    roamUrl = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "Public Roam URL and auth return origin for local Pi Roam.";
-    };
-
-    roamUpstream = lib.mkOption {
-      type = lib.types.str;
-      default = "127.0.0.1:8799";
-      description = "Local Pi Roam server address proxied at roam.<dev host>.";
-    };
-
     tailscaleServe = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -110,16 +92,12 @@ in
       HMR_PROTOCOL = "wss";
       HMR_HOST = devHost;
       HMR_CLIENT_PORT = devPort;
-    }
-    // lib.optionalAttrs (cfg.roamUrl != null) {
-      ROAM_URL = cfg.roamUrl;
     };
 
     networking.hosts = lib.optionalAttrs (cfg.bindAddress != null) {
       ${cfg.bindAddress} = [
         devHost
         personalHost
-        roamHost
       ];
     };
 
@@ -140,20 +118,10 @@ in
       "https://${personalHost}" = {
         extraConfig = httpsSite "reverse_proxy localhost:43103";
       };
-      "https://${roamHost}" = {
-        extraConfig = httpsSite ''
-          reverse_proxy ${cfg.roamUpstream} {
-            flush_interval -1
-          }
-        '';
-      };
       "http://${devHost}:80" = {
         extraConfig = redirectSite;
       };
       "http://${personalHost}:80" = {
-        extraConfig = redirectSite;
-      };
-      "http://${roamHost}:80" = {
         extraConfig = redirectSite;
       };
     };

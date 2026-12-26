@@ -179,6 +179,10 @@
       providers.tenstorrent.enable = true;
       providers.vllm.enable = true;
     };
+    home.cli.pi-roam = {
+      enable = true;
+      publicHosts = [ "roam.omega" ];
+    };
   };
 
   config.home.stylix.theme = "catppuccin-mocha";

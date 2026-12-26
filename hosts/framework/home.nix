@@ -147,6 +147,10 @@ in
       providers.vllm.enable = true;
       providers.halogen.enable = true;
     };
+    home.cli.pi-roam = {
+      enable = true;
+      publicHosts = [ "roam.framework" ];
+    };
 
     home.cli.halogen = {
       enable = true;

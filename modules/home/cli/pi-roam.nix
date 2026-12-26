@@ -1,0 +1,81 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  cfg = config.modules.home.cli.pi-roam;
+  jsonFormat = pkgs.formats.json { };
+  piRoam = import ./pi-roam/package.nix {
+    inherit pkgs lib;
+  };
+in
+{
+  options.modules.home.cli.pi-roam = {
+    enable = lib.mkEnableOption "Pi Roam server";
+
+    port = lib.mkOption {
+      type = lib.types.port;
+      default = 8799;
+      description = "Port Pi Roam listens on locally.";
+    };
+
+    publicHosts = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Host names seeded into Pi Roam's public-address store so the reverse proxy Host header is accepted.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    home.packages = [ piRoam ];
+
+    xdg.configFile."pi/server/default/pi.json".source = jsonFormat.generate "pi-roam-pi.json" {
+      port = cfg.port;
+    };
+
+    systemd.user.services.pi-roam = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+      Unit = {
+        Description = "Pi Roam server";
+        Wants = [ "network-online.target" ];
+        After = [ "network-online.target" ];
+      };
+      Service = {
+        ExecStart = "${piRoam}/bin/pi-roam server";
+        Restart = "on-failure";
+        RestartSec = "5s";
+        Environment =
+          [
+            "PATH=${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/bin:/bin"
+          ]
+          ++ lib.optional (cfg.publicHosts != [ ]) "PI_ROAM_PUBLIC_HOSTS=${lib.concatStringsSep "," cfg.publicHosts}";
+      };
+      Install = {
+        WantedBy = [ "default.target" ];
+      };
+    };
+
+    launchd.agents.pi-roam = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      enable = true;
+      config = {
+        ProgramArguments = [
+          "${piRoam}/bin/pi-roam"
+          "server"
+        ];
+        RunAtLoad = true;
+        KeepAlive = true;
+        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/pi-roam.log";
+        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/pi-roam.err.log";
+        EnvironmentVariables =
+          {
+            PATH = "${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+          }
+          // lib.optionalAttrs (cfg.publicHosts != [ ]) {
+            PI_ROAM_PUBLIC_HOSTS = lib.concatStringsSep "," cfg.publicHosts;
+          };
+      };
+    };
+  };
+}

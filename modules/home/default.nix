@@ -31,6 +31,7 @@
       ./cli/pi-dev/prompts
       ./cli/pi-dev/flake.nix
       ./cli/pi-dev/devenv.nix
+      ./cli/pi-roam
     ];
   };
 }

@@ -101,7 +101,7 @@ in
     "100.76.1.33" = [
       "dejli.omega"
       "dejan.ranisavljevic.omega"
-      "roam.dejli.omega"
+      "roam.omega"
     ];
   };
 
@@ -220,8 +220,11 @@ in
         enable = true;
         devUrl = "https://dejli.framework";
         cookieDomain = ".dejli.framework";
-        roamUrl = "https://roam.dejli.framework";
         tailscaleServe = false;
+        bindAddress = "100.77.205.71";
+      };
+      pi-roam = {
+        enable = true;
         bindAddress = "100.77.205.71";
       };
       desktop.enable = true;
