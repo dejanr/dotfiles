@@ -9,7 +9,8 @@ A kanban board where people and agents collaborate on issues and organize ongoin
   fields for the assignee and description; the issue's name is its title.
 - **Todos board** (`dejan.todos.board`): a project — a workspace that holds issues and chats (sessions below it). Its
   view lists its chats, its issues as five columns of cards (from this board and above), and has "New issue" (the
-  issue's make form) and "New chat" (the coding app's start composer, making a session in this board). A card links to
+  issue's make form; `c` or the command menu on a board) and "New chat" (the coding app's start composer, making a
+  session in this board). A card links to
   its issue and, with Write, moves one column back or forward.
 - **In the coding app's rail**: a Todos group (order 20, between Pinned and Places) listing the reader's top-level
   boards as rail rows, so a press opens the board in the coding app with the rail (desktop sidebar or phone drawer)
