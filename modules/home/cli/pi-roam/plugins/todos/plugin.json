@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "dejan.todos",
+	"version": "0.1.0",
+	"title": "Todos",
+	"description": "A kanban board where people and agents collaborate on issues and organize ongoing work."
+}

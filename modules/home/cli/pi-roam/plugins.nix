@@ -43,4 +43,5 @@ let
 in
 {
   review = plugin "review";
+  todos = plugin "todos";
 }
