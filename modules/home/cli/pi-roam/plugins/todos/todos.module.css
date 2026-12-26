@@ -117,6 +117,41 @@
 	gap: var(--semantic-dimension-space-gap-x-small);
 }
 
+/* The make form (issue-make.tsx): its rows, then the description across the sheet, its label at the rows' inset. As
+ * wide as the sheet, held to a reading width where a wider frame draws it. */
+.make {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	inline-size: 100%;
+	max-inline-size: var(--semantic-dimension-size-max-width-content-medium);
+	min-inline-size: 0;
+}
+
+.describe {
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.describeLabel {
+	padding-inline: var(--semantic-dimension-space-padding-small);
+}
+
+/* Five lines to start, growing with the text up to fifteen (ten on a phone, where the keyboard takes half the
+ * screen), then scrolling. */
+.describeText {
+	--describe-padding: calc(2 * var(--semantic-dimension-space-control-padding-block-small));
+	field-sizing: content;
+	min-block-size: calc(5lh + var(--describe-padding));
+	max-block-size: calc(15lh + var(--describe-padding));
+}
+
+@media (width < 48rem) {
+	.describeText {
+		max-block-size: calc(10lh + var(--describe-padding));
+		resize: none;
+	}
+}
+
 .chats {
 	display: flex;
 	flex-direction: column;
