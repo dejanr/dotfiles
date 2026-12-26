@@ -48,6 +48,12 @@ in
 
     xdg.configFile."pi/server/default/pi.json".source = jsonFormat.generate "pi-roam-pi.json" {
       port = cfg.port;
+      # Plugins off on every machine (the Plugins page's switches: reproducible, not per-Pi).
+      plugins = {
+        off = [ "pi.onboarding" ];
+        # Local plugin sources kept in this repository, loaded from the checkout on every machine.
+        sources = [ "${config.home.homeDirectory}/.dotfiles/modules/home/cli/pi-roam/plugins/review" ];
+      };
     };
 
     systemd.user.services.pi-roam = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {

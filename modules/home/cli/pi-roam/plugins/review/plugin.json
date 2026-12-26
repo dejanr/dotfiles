@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "dejan.review",
+	"version": "0.1.0",
+	"title": "Review",
+	"description": "Hands off issues to coding agents in tmux, reviews their work against evidence and best practices, and captures decisions."
+}
