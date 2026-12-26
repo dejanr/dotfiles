@@ -5,36 +5,35 @@ what to read, what to check against the evidence, how to answer, and what to kee
 
 ## The pieces
 
-- A **work item** (`dejan.review.work`): one task handed to a coding agent in a worktree and a tmux session. Its tools
-  are in `dejan__review__work`: `start` makes it, `show` reads it, `set-status` moves it (`working` → `review` → `done`),
+- A **work item** (`dejan.worker.work`): one task handed to a coding agent in a worktree and a tmux session. Its tools
+  are in `dejan__worker__work`: `start` makes it, `show` reads it, `set-status` moves it (`working` → `review` → `done`),
   `evidence` gathers the facts for a review.
 - The **coding agent** runs the `pi` CLI in the tmux session's `pi` window (its editor is nvim in the `editor` window).
-  `dejan__review__tools` drives it: `sessions` lists the tmux windows, `read` shows a window, `send` types into the
+  `dejan__worker__tools` drives it: `sessions` lists the tmux windows, `read` shows a window, `send` types into the
   `pi` window, `transcript` reads the agent's own messages for the worktree's folder.
 - A **review** (`dejan.review.review`): one recorded review of a work item. Its tools are in `dejan__review__review`:
   `record` writes one (verdict and findings), `show` reads one.
 - A **lesson** (`dejan.review.lesson`): a best practice, decision or architecture fact learned from review work. Its
   tools are in `dejan__review__lesson`: `make` records one, `show` reads one. List them with
   `pi__things__workspace__things` (kind `dejan__review_lesson`).
-- The **watcher** (`dejan.review.watcher`, server-side): `start` registers the work item's coding agent for the
+- The **watcher** (`dejan.worker.watcher`, server-side): `start` registers the work item's coding agent for the
   session; every few seconds the server reads the watched coding agents' transcripts and, when one **reports back**
   (ends a turn with a message and no tool call: an answer, a report, a question), sends that message into this
   session as a plugin input (`Review`) — the next step of the loop below starts from it without a person relaying.
-  `dejan__review__work__watch` re-registers a work item if needed; moving the work item to `done` stops the watch.
-- The **picker** (`dejan.review.picker`, server-side): `dejan__review__work__pickup` registers a Todos board for the
-  session; every few seconds the server lists the board's issues (`dejan.todos.issue`) and, when one appears the
-  session was not told of yet, sends it into this session as a plugin input (`Review`). The session's agent reads it
-  (`dejan__todos__issue__read`); if it is in `todo` it starts the work (`dejan__review__work__start`, with the issue
-  as `issue`) and moves the issue to `in-progress` (`dejan__todos__issue__move`). `dejan__review__work__unpickup` stops
-  picking a board. The session's agents need a role at the board's place (Participant at the project) to read and move
-  its issues.
+  `dejan__worker__work__watch` re-registers a work item if needed; moving the work item to `done` stops the watch.
+- The **picker** (`dejan.worker.picker`, server-side): `dejan__worker__work__pickup` registers a Todos board for the
+  session; every few seconds the server lists the board's issues (`dejan.todos.issue`), reads each one's `status`, and
+  tells the session as a plugin input (`Worker`): a new issue with its status (to define and refine it), and an issue
+  moved to `todo` to schedule the work (`dejan__worker__work__start`, with the issue as `issue`) and move it to
+  `in-progress` (`dejan__todos__issue__move`). `dejan__worker__work__unpickup` stops picking a board. The session's
+  agents need a role at the board's place (Participant at the project) to read and move its issues.
 
 ## The loop
 
 A report from the watcher starts the loop at step 3 (the coding agent's message is the claim to validate); an issue
 from the picker starts it at step 1 (the work item is started first); a person's request to review starts it at step 1.
 
-1. **Pick up the work.** Read the work item (`dejan__review__work__show`), and the issue or description it names when
+1. **Pick up the work.** Read the work item (`dejan__worker__work__show`), and the issue or description it names when
    there is one. Move its status to `review` if it is not there yet.
 2. **Read the rules.** Before judging anything, read what says how this repository does things:
    - `AGENTS.md`, `CONTEXT.md`, `docs/agents/`, `docs/adr/` and `.pi/skills/` in the worktree's repository;
@@ -42,7 +41,7 @@ from the picker starts it at step 1 (the work item is started first); a person's
    - the lessons that apply: every lesson whose `scope` is empty or the repository's folder name
      (`dejan__review__lesson__show` each).
    A finding that contradicts a documented rule is a strong finding: quote the rule.
-3. **Gather the evidence** (`dejan__review__work__evidence`): the branch, HEAD, the merge-base with the base branch,
+3. **Gather the evidence** (`dejan__worker__work__evidence`): the branch, HEAD, the merge-base with the base branch,
    the commits since it, the uncommitted entries (`git status --porcelain`), the diff from base, and the coding agent's
    last transcript messages.
 4. **Validate the claims.** Read the coding agent's last report and compare every claim with the evidence:
@@ -54,7 +53,7 @@ from the picker starts it at step 1 (the work item is started first); a person's
      documentation that must follow the change (`MIND_MAP.md`, `CONTEXT.md`, ADRs), secrets or credentials, risky
      shortcuts.
    When you need more of the coding agent's story than `transcript` shows, use a bigger `limit`, or `read` its window.
-5. **Ask for the fixes.** Send the coding agent one message with `dejan__review__tools__send`: the findings that must
+5. **Ask for the fixes.** Send the coding agent one message with `dejan__worker__tools__send`: the findings that must
    change, each with the file, the problem and what to do instead, and what to report back (what it changed, which
    commands it ran and their results). Then wait for its reply: poll `transcript` (its newest messages) and
    `read` its window until it reports back (a quiet window and a new assistant message). Re-validate the new evidence

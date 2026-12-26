@@ -1,5 +1,5 @@
-// The agents' work tools (`dejan__review__work__start`, `__show`, `__set-status`, `__evidence`), behind code mode in
-// the namespace `dejan__review__work`: a work item kind tying a task to a git worktree, a branch and a tmux session;
+// The agents' work tools (`dejan__worker__work__start`, `__show`, `__set-status`, `__evidence`), behind code mode in
+// the namespace `dejan__worker__work`: a work item kind tying a task to a git worktree, a branch and a tmux session;
 // `start`, which makes the worktree, the tmux session (`editor` running nvim, `pi` running the pi coding agent) and
 // types the handoff prompt into the pi window; and `evidence`, the worktree's git facts and the coding agent's last
 // messages for a review. Everything runs as the calling conversation's environment (`api.env`); the work item is
@@ -39,7 +39,7 @@ import { envOf, run, sendText, tmux, tmuxMust, waitUntilQuiet } from "./tmux.ts"
 /** The namespace's one line in every request's `codemode` section. */
 export const WORK_DESCRIPTION = "Work items: tasks handed to coding agents in their own worktree and tmux session.";
 
-/** What every work tool needs, on demand (`api("dejan__review__work")`). */
+/** What every work tool needs, on demand (`api("dejan__worker__work")`). */
 export const WORK_INSTRUCTIONS =
 	"`work` comes from `start`'s answer or " +
 	`${agentTool(Workspace.name, "things")}. Fields: session (tmux session), folder (worktree), branch, repo, issue, status.`;
@@ -57,7 +57,7 @@ function git(env: ExecutionEnv, args: readonly string[], context: Context) {
 	return run(env, ["git", ...args], "git", context);
 }
 
-/** What `dejan__review__work__start` answers. */
+/** What `dejan__worker__work__start` answers. */
 const StartAnswer = obj({
 	work: described(WorkId, "The work item's id."),
 	session: described(str(), "The tmux session the coding agent runs in."),
@@ -66,7 +66,7 @@ const StartAnswer = obj({
 	repo: described(str(), "The git repository the worktree belongs to."),
 });
 
-/** `dejan__review__work__start`: makes the worktree and tmux session and hands the prompt to the coding agent. */
+/** `dejan__worker__work__start`: makes the worktree and tmux session and hands the prompt to the coding agent. */
 function startTool(here: SessionObjects["here"]) {
 	return defineTool({
 		name: "start",
@@ -74,7 +74,7 @@ function startTool(here: SessionObjects["here"]) {
 			"Starts a work item: a git worktree at `~/worktrees/<repo>/<branch>`, a tmux session named after the " +
 			"worktree with an `editor` window running nvim and a `pi` window running the pi coding agent in the " +
 			"worktree, and `prompt` typed into the pi window as its first message. Records a work item of kind " +
-			`dejan.review.work in your session, or in \`workspace\` (${WORKSPACE_FROM}): \`name\` left out is the ` +
+			`dejan.worker.work in your session, or in \`workspace\` (${WORKSPACE_FROM}): \`name\` left out is the ` +
 			`branch. Answers \`{ work, session, folder, branch, repo }\`. ${MAKER_NOTE}`,
 		parameters: obj({
 			workspace: opt(WorkspaceId),
@@ -197,7 +197,7 @@ function startTool(here: SessionObjects["here"]) {
 	});
 }
 
-/** What `dejan__review__work__show` answers: a work item's fields. */
+/** What `dejan__worker__work__show` answers: a work item's fields. */
 const ShowAnswer = obj({
 	session: described(str(), "The tmux session the coding agent runs in."),
 	folder: described(str(), "The worktree folder the tmux session starts in."),
@@ -207,7 +207,7 @@ const ShowAnswer = obj({
 	status: described(WorkStatus, "Where the work stands: working, review or done."),
 });
 
-/** `dejan__review__work__show`: a work item's fields. */
+/** `dejan__worker__work__show`: a work item's fields. */
 function showTool() {
 	return defineTool({
 		name: "show",
@@ -234,7 +234,7 @@ function showTool() {
 	});
 }
 
-/** `dejan__review__work__set-status`: moves a work item to another status. */
+/** `dejan__worker__work__set-status`: moves a work item to another status. */
 function setStatusTool() {
 	return defineTool({
 		name: "set-status",
@@ -259,7 +259,7 @@ const Commit = obj({
 	subject: described(str(), "The commit's subject line."),
 });
 
-/** What `dejan__review__work__evidence` answers: the worktree's git facts and the coding agent's last messages. */
+/** What `dejan__worker__work__evidence` answers: the worktree's git facts and the coding agent's last messages. */
 const EvidenceAnswer = obj({
 	branch: described(str(), "The branch the worktree has checked out."),
 	head: described(Commit, "The worktree's HEAD commit."),
@@ -283,7 +283,7 @@ const EvidenceAnswer = obj({
 	),
 });
 
-/** `dejan__review__work__evidence`: the objective record of a work item's worktree and coding agent, for a review. */
+/** `dejan__worker__work__evidence`: the objective record of a work item's worktree and coding agent, for a review. */
 function evidenceTool() {
 	return defineTool({
 		name: "evidence",
@@ -368,13 +368,13 @@ function evidenceTool() {
 	});
 }
 
-/** What `dejan__review__work__watch` answers. */
+/** What `dejan__worker__work__watch` answers. */
 const WatchAnswer = obj({
 	tmux: described(str(), "The tmux session watched."),
 	folder: described(str(), "The worktree folder watched."),
 });
 
-/** `dejan__review__work__watch`: starts (or restarts) watching a work item's coding agent for this session. */
+/** `dejan__worker__work__watch`: starts (or restarts) watching a work item's coding agent for this session. */
 function watchTool() {
 	return defineTool({
 		name: "watch",
@@ -398,13 +398,13 @@ function watchTool() {
 	});
 }
 
-/** What `dejan__review__work__pickup` answers. */
+/** What `dejan__worker__work__pickup` answers. */
 const PickupAnswer = obj({
 	board: described(str(), "The picked board's workspace id."),
 	repo: described(str(), "The repository its work is for."),
 });
 
-/** `dejan__review__work__pickup`: picks a Todos board for this session: new issues on it are told to it. */
+/** `dejan__worker__work__pickup`: picks a Todos board for this session: new issues on it are told to it. */
 function pickupTool() {
 	return defineTool({
 		name: "pickup",
@@ -433,10 +433,10 @@ function pickupTool() {
 	});
 }
 
-/** What `dejan__review__work__unpickup` answers. */
+/** What `dejan__worker__work__unpickup` answers. */
 const UnpickupAnswer = obj({ board: described(str(), "The board no longer picked.") });
 
-/** `dejan__review__work__unpickup`: stops picking a Todos board and forgets the issues already told of on it. */
+/** `dejan__worker__work__unpickup`: stops picking a Todos board and forgets the issues already told of on it. */
 function unpickupTool() {
 	return defineTool({
 		name: "unpickup",

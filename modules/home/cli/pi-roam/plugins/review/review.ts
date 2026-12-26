@@ -15,7 +15,8 @@ import {
 	type SessionObjects,
 	WORKSPACE_FROM,
 } from "@earendil-works/pi-roam/v1/worker/harness";
-import { FINDINGS_MAX, ReviewId, ReviewKind, Verdict, WorkId } from "./contract.ts";
+import { WorkId } from "../worker/contract.ts";
+import { FINDINGS_MAX, ReviewId, ReviewKind, Verdict } from "./contract.ts";
 
 /** The namespace's one line in every request's `codemode` section. */
 export const REVIEWS_DESCRIPTION =
@@ -24,7 +25,7 @@ export const REVIEWS_DESCRIPTION =
 /** What every review tool needs, on demand (`api("dejan__review__review")`). */
 export const REVIEWS_INSTRUCTIONS =
 	`\`review\` comes from record's answer or ${agentTool(Workspace.name, "things")}. ` +
-	`\`work\` is a work item's id (${agentTool("dejan.review.work", "start")}'s answer` +
+	`\`work\` is a work item's id (${agentTool("dejan.worker.work", "start")}'s answer` +
 	" or `pi__things__workspace__things`). Record a review when a review is finished: findings in Markdown, what was" +
 	" checked, what holds, what must change and what needs a person's decision.";
 

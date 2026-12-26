@@ -15,7 +15,7 @@ import {
 	type SessionObjects,
 	WORKSPACE_FROM,
 } from "@earendil-works/pi-roam/v1/worker/harness";
-import { LESSON_TEXT_MAX, LessonId, LessonKind, LessonTopic, WORK_FIELD_MAX } from "./contract.ts";
+import { ID_MAX, LESSON_TEXT_MAX, LessonId, LessonKind, LessonTopic } from "./contract.ts";
 
 /** The namespace's one line in every request's `codemode` section. */
 export const LESSONS_DESCRIPTION =
@@ -59,7 +59,7 @@ function makeTool(here: SessionObjects["here"]) {
 			topic: opt(
 				described(LessonTopic, "What kind of lesson: practice, decision or architecture (default practice)."),
 			),
-			source: opt(described(str({ min: 1, max: WORK_FIELD_MAX }), "Where it came from: a work item or issue id.")),
+			source: opt(described(str({ min: 1, max: ID_MAX }), "Where it came from: a work item or issue id.")),
 		}),
 		structuredOutputSchema: obj({ lesson: described(LessonId, "The lesson item's id.") }),
 		execute: async ({ workspace, name, rule, why, scope, topic, source }, _api, context) =>

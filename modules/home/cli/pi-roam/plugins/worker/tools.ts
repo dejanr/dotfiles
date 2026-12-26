@@ -1,5 +1,5 @@
-// The agents' review tools (`dejan__review__tools__sessions`, `__read`, `__send`, `__transcript`), behind code mode in
-// the namespace `dejan__review__tools`: tmux on the machine the calling conversation works on, where the coding agents
+// The agents' review tools (`dejan__worker__tools__sessions`, `__read`, `__send`, `__transcript`), behind code mode in
+// the namespace `dejan__worker__tools`: tmux on the machine the calling conversation works on, where the coding agents
 // sit, and their pi sessions' transcripts on disk. Every call runs as the conversation's environment (`api.env`), so it
 // is the machine and folder the conversation works on, never another.
 
@@ -10,11 +10,11 @@ import { capturePane, envOf, sendText, targetOf, tmux, tmuxMust } from "./tmux.t
 import { READ_TOOL, SEND_TOOL, SESSIONS_TOOL, TRANSCRIPT_TOOL } from "./tool-names.ts";
 
 /** The namespace's one line in every request's `codemode` section. */
-export const REVIEW_DESCRIPTION =
+export const WORKER_DESCRIPTION =
 	"Coding agents running in tmux: list their sessions and windows, read a window, type into it, read their pi transcripts.";
 
-/** What every review tool needs, on demand (`api("dejan__review__tools")`). */
-export const REVIEW_INSTRUCTIONS =
+/** What every review tool needs, on demand (`api("dejan__worker__tools")`). */
+export const WORKER_INSTRUCTIONS =
 	"Sessions and windows come from `" +
 	SESSIONS_TOOL +
 	"`. A window left out is the one named `pi`, else the session's active window. `" +
@@ -22,7 +22,7 @@ export const REVIEW_INSTRUCTIONS =
 	"` reads the pi coding agent's own session file under ~/.pi/agent/sessions for the window's folder.";
 
 /** The review tools. */
-export function reviewTools() {
+export function workerTools() {
 	return [sessionsTool(), readTool(), sendTool(), transcriptTool()];
 }
 
@@ -35,10 +35,10 @@ const SessionRow = obj({
 	cwd: described(str(), "The folder the window's active pane is in."),
 });
 
-/** What `dejan__review__tools__sessions` answers. */
+/** What `dejan__worker__tools__sessions` answers. */
 const SessionsAnswer = obj({ sessions: arr(SessionRow) });
 
-/** `dejan__review__tools__sessions`: every tmux window on the machine, one row each. */
+/** `dejan__worker__tools__sessions`: every tmux window on the machine, one row each. */
 function sessionsTool() {
 	return defineTool({
 		name: SESSIONS_TOOL,
@@ -68,7 +68,7 @@ function sessionsTool() {
 	});
 }
 
-/** What `dejan__review__tools__read` answers. */
+/** What `dejan__worker__tools__read` answers. */
 const ReadAnswer = obj({
 	target: described(str(), "The window read, as `session:window`."),
 	text: described(
@@ -77,7 +77,7 @@ const ReadAnswer = obj({
 	),
 });
 
-/** `dejan__review__tools__read`: what a tmux window shows. */
+/** `dejan__worker__tools__read`: what a tmux window shows. */
 function readTool() {
 	return defineTool({
 		name: READ_TOOL,
@@ -108,14 +108,14 @@ function readTool() {
 	});
 }
 
-/** What `dejan__review__tools__send` answers. */
+/** What `dejan__worker__tools__send` answers. */
 const SendAnswer = obj({
 	target: described(str(), "The window written to, as `session:window`."),
 	chars: described(int(), "How many characters of `text` were typed."),
 	submitted: described(bool(), "Whether Enter was pressed after the text."),
 });
 
-/** `dejan__review__tools__send`: text typed into a tmux window, as a paste. */
+/** `dejan__worker__tools__send`: text typed into a tmux window, as a paste. */
 function sendTool() {
 	return defineTool({
 		name: SEND_TOOL,
@@ -148,13 +148,13 @@ function sendTool() {
 	});
 }
 
-/** What `dejan__review__tools__transcript` answers. */
+/** What `dejan__worker__tools__transcript` answers. */
 const TranscriptAnswer = obj({
 	file: described(str(), "The pi session file read."),
 	messages: described(arr(TranscriptMessage), "The last messages, oldest first."),
 });
 
-/** `dejan__review__tools__transcript`: the pi coding agent's own messages for a window's folder. */
+/** `dejan__worker__tools__transcript`: the pi coding agent's own messages for a window's folder. */
 function transcriptTool() {
 	return defineTool({
 		name: TRANSCRIPT_TOOL,

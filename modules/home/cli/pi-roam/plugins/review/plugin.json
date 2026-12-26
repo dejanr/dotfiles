@@ -3,5 +3,5 @@
 	"name": "dejan.review",
 	"version": "0.1.0",
 	"title": "Review",
-	"description": "Hands off issues to coding agents in tmux, reviews their work against evidence and best practices, and captures decisions."
+	"description": "Reviews of work items handed to coding agents: reviews with verdicts and findings, and lessons (best practices, decisions, architecture) kept for the next review."
 }

@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "dejan.worker",
+	"version": "0.1.0",
+	"title": "Worker",
+	"description": "Schedules work from a project's Todos board: new issues and issues moved to todo are told to the project's worker session, which starts a worktree, tmux session and pi coding agent, and is told back when the agent reports."
+}

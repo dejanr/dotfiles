@@ -24,18 +24,18 @@ import { NodeExecutionEnv, ServerRuntime } from "@earendil-works/pi-roam/v1/serv
 import { SessionControl } from "@earendil-works/pi-roam/v1/sessions";
 import { Watcher, type WatchRow } from "./contract.ts";
 import { readTranscript, type TranscriptMessage } from "./pi-session.ts";
-import { reviewPlugin } from "./plugin.ts";
+import { workerPlugin } from "./plugin.ts";
 import { sleep, tmux } from "./tmux.ts";
 
 /** One row per watched work item: the key is the work item's id. */
-const Watches = reviewPlugin.table("watches", {
+const Watches = workerPlugin.table("watches", {
 	version: 1,
 	columns: { work: str(), tmux: str(), folder: str(), session: str(), seenAt: str() },
 	key: ["work"],
 });
 
 /** The watcher's own store on the server: the watch list, its writes and reads. Server only. */
-const WatcherStore = reviewPlugin.local("watcher-store", {
+const WatcherStore = workerPlugin.local("watcher-store", {
 	version: 1,
 	params: {},
 	members: {
@@ -66,9 +66,9 @@ function reportText(row: WatchRow, final: TranscriptMessage): string {
 		"",
 		text,
 		"",
-		"Continue the review (`dejan.review:review-loop`): gather the evidence with `dejan__review__work__evidence`, " +
+		"Continue the review (`dejan.review:review-loop`): gather the evidence with `dejan__worker__work__evidence`, " +
 			"check this report against it and the repository's rules and lessons, then record the review " +
-			"(`dejan__review__review__record`), send fixes with `dejan__review__tools__send`, or ask the person what " +
+			"(`dejan__review__review__record`), send fixes with `dejan__worker__tools__send`, or ask the person what " +
 			"they decide.",
 	].join("\n");
 }
@@ -101,7 +101,7 @@ export function serveWatcher(host: FacetHost<PiRoamPrincipal>): void {
 				await control.send(
 					{
 						text: reportText(row, final),
-						author: { kind: "plugin", plugin: reviewPlugin.name, name: "Review" },
+						author: { kind: "plugin", plugin: workerPlugin.name, name: "Review" },
 						requestId: `${row.work}:${final.at}`,
 						whenBusy: "followUp",
 					},

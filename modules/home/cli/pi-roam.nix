@@ -58,8 +58,7 @@ in
     };
 
     # The plugins of this repository, in the Pi's own plugin folder: loaded by Apply, no install per machine.
-    xdg.configFile."pi/server/default/plugins/review".source = piRoamPlugins.review;
-    xdg.configFile."pi/server/default/plugins/todos".source = piRoamPlugins.todos;
+    xdg.configFile."pi/server/default/plugins/dejan".source = piRoamPlugins;
 
     systemd.user.services.pi-roam = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       Unit = {
