@@ -65,15 +65,15 @@ let
 in
 pkgs.buildNpmPackage (finalAttrs: {
   pname = "pi-roam";
-  version = "1.11.0";
+  version = "1.12.0";
 
   src = pkgs.fetchurl {
-    url = "https://registry.npmjs.org/@earendil-works/pi-roam/-/pi-roam-1.11.0.tgz";
-    hash = "sha256-MPdG4nAMxUT6Za9KWVV7WfpUVIbPBEGnvkcFQ4Kue0o=";
+    url = "https://registry.npmjs.org/@earendil-works/pi-roam/-/pi-roam-1.12.0.tgz";
+    hash = "sha256-7aWfGyna5BajnbnWznU++AwWNsuHEqBeXFJM43beKkE=";
   };
 
   inherit nodejs;
-  npmDepsHash = "sha256-SNsckC5RkbgDl3BVOKXXS/Oeybu7Qq7TpXOXi/xFZgQ=";
+  npmDepsHash = "sha256-44AI1tflyiiAoIGyGmOImr2QBvoqsb6vQK56aWCQI90=";
   npmFlags = [ "--ignore-scripts" ];
   dontNpmBuild = true;
 
@@ -83,7 +83,7 @@ pkgs.buildNpmPackage (finalAttrs: {
     substituteInPlace plugins/public-address/store.ts \
       --replace-fail 'initial: () => ({ hosts: [] }),' 'initial: () => ({ hosts: (process.env.PI_ROAM_PUBLIC_HOSTS ?? "").split(",").flatMap((entry) => { const host = hostOf(entry); return host === undefined ? [] : [host]; }), }),'
     substituteInPlace dist/main.js \
-      --replace-fail 'async function opening(dataDir){let link=await ownerLink(dataDir);return link===void 0?"":`. Open ''${link}`}' 'async function opening(dataDir){let link=await ownerLink(dataDir);if(link!==void 0){let origin=(process.env.PI_ROAM_PUBLIC_ORIGIN??"").trim();if(origin===""){let host=(process.env.PI_ROAM_PUBLIC_HOSTS??"").split(",").map(s=>s.trim()).find(Boolean);if(host!==void 0)origin="https://"+host}if(origin!==""){origin=origin.endsWith("/")?origin.slice(0,-1):origin;try{let u=new URL(link);if(u.hostname==="127.0.0.1"||u.hostname==="localhost"||u.hostname==="[::1]")link=origin+u.pathname+u.search+u.hash}catch{}}}return link===void 0?"":`. Open ''${link}`}'
+      --replace-fail 'async function opening(dataDir,publicHost){let link=await ownerLink(dataDir);return link===void 0?"":' 'async function opening(dataDir,publicHost){let link=await ownerLink(dataDir);if(link!==void 0){let origin=(process.env.PI_ROAM_PUBLIC_ORIGIN??"").trim();if(origin===""){let host=(process.env.PI_ROAM_PUBLIC_HOSTS??"").split(",").map(s=>s.trim()).find(Boolean);if(host!==void 0)origin="https://"+host}if(origin!==""){origin=origin.endsWith("/")?origin.slice(0,-1):origin;try{let u=new URL(link);if(u.hostname==="127.0.0.1"||u.hostname==="localhost"||u.hostname==="[::1]")link=origin+u.pathname+u.search+u.hash}catch{}}}return link===void 0?"":'
   '';
 
   postInstall = ''
