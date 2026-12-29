@@ -46,6 +46,11 @@
     nixos-apple-silicon.url = "github:tpwrules/nixos-apple-silicon";
     nixos-apple-silicon.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Apple Silicon (Asahi) hardware support for Macs on NixOS. Follows main,
+    # which is ahead of channel-testing; pinning main can require local builds
+    # for packages not yet in Aurora's binary cache.
+    aurora.url = "github:aurora-silicon/nixos-aurora";
+
     stylix = {
       url = "github:nix-community/stylix";
       inputs = {
@@ -432,6 +437,7 @@
         vm = mkSystem inputs.nixpkgs "x86_64-linux" "vm" "vm";
         zima = mkSystem inputs.nixpkgs "x86_64-linux" "zima" "zima";
         ultra = mkSystem inputs.nixpkgs "aarch64-linux" "ultra" "ultra";
+        theory = mkSystem inputs.nixpkgs "aarch64-linux" "theory" "theory";
       };
       darwinConfigurations =
         let

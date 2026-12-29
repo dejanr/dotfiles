@@ -1,0 +1,117 @@
+{
+  config,
+  pkgs,
+  ...
+}:
+{
+  imports = [ ../../modules/home/default.nix ];
+
+  config.home.packages = with pkgs; [
+    slack
+  ];
+
+  config.services.syncthing = {
+    enable = true;
+    overrideDevices = true;
+    overrideFolders = true;
+    settings = {
+      devices.synology = {
+        id = "HAVMQIE-3WREVQZ-QP7QXMO-OP353KV-275FFVH-2P3CX2D-SJZVMB2-3PL5EAP";
+      };
+
+      folders.obsidian = {
+        path = "~/documents/notes/main";
+        id = "data1";
+        label = "Obsidian Main";
+        devices = [ "synology" ];
+      };
+
+      options.urAccepted = -1;
+    };
+  };
+
+  # Retina panel: 3456x2234 on 345mm. Run X11 at 2x instead of native 1x.
+  config.modules.home.gui.desktop.dpi = 192;
+
+  # GTK widgets follow GDK_SCALE; GDK_DPI_SCALE cancels the Xft.dpi font
+  # doubling so text is not scaled twice.
+  config.home.sessionVariables = {
+    GDK_SCALE = "2";
+    GDK_DPI_SCALE = "0.5";
+    XCURSOR_SIZE = "48";
+  };
+
+  # Both terminals convert points with Xft.dpi=192, so 12pt gives the usual
+  # 32 px em (3.5 mm line height on this panel).
+  config.modules.apps.ghostty.fontSize = 12;
+  config.modules.apps.ghostty.macKeys = true;
+  config.modules.apps.kitty.fontSize = "12.0";
+
+  config.home.file."obsidian-syncthing-ignore" = {
+    force = true;
+    target = "${config.programs.obsidian.vaults.main.target}/.stignore";
+    text = ''
+      /.obsidian
+      /reMarkable/.remarkable-sync-state.json
+      (?d).DS_Store
+    '';
+  };
+
+  config.modules = {
+    home.common.packages.enable = true;
+
+    # secrets
+    home.secrets.agenix.enable = true;
+
+    # gui
+    home.gui.xdg = {
+      enable = true;
+      autostart."1password" = {
+        name = "1Password";
+        exec = "1password --silent";
+      };
+    };
+    home.gui.desktop.enable = true;
+    home.gui.audio-transcribe-subtitles.enable = true;
+    home.gui.music = {
+      enable = true;
+      sync.enable = true;
+    };
+    home.gui.browser.chrome.enable = true;
+
+    # apps
+    apps.kitty.enable = true;
+    apps.ghostty.enable = true;
+    apps.obsidian.enable = true;
+
+    # cli
+    home.cli.direnv.enable = true;
+    home.cli.git.enable = true;
+    home.cli.hunk.enable = true;
+    home.cli.tuicr.enable = true;
+    home.cli.jira.enable = true;
+    home.cli.jujutsu.enable = true;
+    home.cli.dev.enable = true;
+    home.cli.nixvim.enable = true;
+    home.cli.rex.enable = true;
+    home.cli.tmux.enable = true;
+    home.cli.zsh.enable = true;
+    home.cli.ps-kill.enable = true;
+    home.cli.yazi.enable = true;
+    home.cli.video-transcribe.enable = true;
+    home.cli.opencode.enable = true;
+    home.cli.pi-dev = {
+      enable = true;
+      mcp.radius.enable = true;
+      providers.aiand.enable = true;
+      providers.tenstorrent.enable = true;
+      providers.vllm.enable = true;
+    };
+    home.cli.pi-roam = {
+      enable = true;
+      publicHosts = [ "roam.theory" ];
+    };
+  };
+
+  config.home.stylix.theme = "catppuccin-mocha";
+}
