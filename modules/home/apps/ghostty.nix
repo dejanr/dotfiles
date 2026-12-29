@@ -15,6 +15,17 @@ in
 {
   options.modules.apps.ghostty = {
     enable = mkEnableOption "ghostty";
+
+    fontSize = mkOption {
+      type = types.ints.positive;
+      default = 14;
+      description = ''
+        Font size in points. On X11 ghostty scales it with Xft.dpi, like the
+        other toolkits.
+      '';
+    };
+
+    macKeys = mkEnableOption "Cmd+C/Cmd+V (Super) clipboard shortcuts, for MacBook keyboards";
   };
 
   config = mkIf cfg.enable {
@@ -45,7 +56,7 @@ in
         font-family-bold-italic = "PragmataPro Mono Bold Italic";
         font-thicken = true;
         font-thicken-strength = 255;
-        font-size = 14;
+        font-size = cfg.fontSize;
         font-feature = [
           "calt"
           "liga"
@@ -62,6 +73,12 @@ in
         resize-overlay = "never";
         term = "xterm-ghostty";
         window-vsync = true;
+      }
+      // lib.optionalAttrs cfg.macKeys {
+        keybind = [
+          "super+v=paste_from_clipboard"
+          "super+c=copy_to_clipboard:mixed"
+        ];
       }
       // lib.optionalAttrs stdenv.hostPlatform.isLinux {
         async-backend = "epoll";
