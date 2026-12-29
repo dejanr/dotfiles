@@ -68,6 +68,9 @@ in
       wm-wallpaper
       wm-workspace
 
+      playerctl # XF86AudioPlay/Pause/Next/Prev in the i3 config
+      brightnessctl # XF86MonBrightnessDown/Up in the i3 config
+
       rofi # for app launcher
       rofi-menugen # Generates menu based applications using rofi
       feh # for background image
@@ -124,6 +127,8 @@ in
       dejli-gif
       dejli-screenshot
     ];
+
+    services.udev.packages = [ pkgs.brightnessctl ];
 
     services.libinput = {
       enable = true;
