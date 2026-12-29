@@ -378,6 +378,7 @@
     font pango: PragmataPro, FiraCode Nerd Font, Font Awesome 7 Free Solid, Noto Color Emoji 9
     status_command i3blocks
     position top
+    padding 0 16
     strip_workspace_numbers no
     bindsym button4 nop
     bindsym button5 nop
