@@ -7,6 +7,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./boot.nix
     # Apple Silicon hardware: Aurora kernel (linux-aurora, the only one with
     # t6050 support), Mesa, firmware handoff, speaker protection, input and
     # platform tools, pulled from Aurora's binary-cached package set. This is
@@ -19,7 +20,10 @@
   hardware.bluetooth.settings.General.FastConnectable = true;
 
   # Top row sends F1-F12 normally; Fn+F10/F11/F12 are mute/volume down/volume up.
-  boot.kernelParams = [ "hid_apple.fnmode=2" ];
+  boot.kernelParams = [
+    "console=tty0"
+    "hid_apple.fnmode=2"
+  ];
 
   # sst.dev
   programs.nix-ld.enable = true;
