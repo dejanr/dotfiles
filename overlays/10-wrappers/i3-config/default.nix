@@ -4,9 +4,10 @@
   writeTextFile,
   kitty,
   useDejliBrowser ? false,
+  mbpBrowserKey ? false,
 }:
 let
-  config = import ./config.nix { inherit kitty useDejliBrowser; };
+  config = import ./config.nix { inherit kitty useDejliBrowser mbpBrowserKey; };
   configFile = writeTextFile {
     name = "i3-config";
     text = config;

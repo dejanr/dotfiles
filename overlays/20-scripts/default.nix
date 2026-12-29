@@ -56,6 +56,11 @@ self: super:
     pkgs = super;
   };
 
+  wm-browser-key = import ./wm-browser-key {
+    inherit (super) ;
+    pkgs = super;
+  };
+
   qwen36-mtp-server = import ./qwen36-mtp-server {
     inherit (super) ;
     pkgs = self;

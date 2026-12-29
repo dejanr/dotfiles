@@ -12,6 +12,7 @@ let
   desktop = config.home-manager.users.dejanr.modules.home.gui.desktop;
   i3Config = pkgs.i3-config.override {
     useDejliBrowser = browser.dejli-browser.enable && !browser.chrome.enable;
+    mbpBrowserKey = cfg.mbpBrowserKey;
   };
   gtk2-theme = import ../../../utils/gtk2Theme.nix {
     theme = {
@@ -29,6 +30,7 @@ in
 
   options.modules.nixos.roles.i3 = {
     enable = mkEnableOption "i3 window manager system integration";
+    mbpBrowserKey = mkEnableOption "using $mod+L to focus the browser address bar instead of focusing right";
   };
 
   config = mkIf cfg.enable {
@@ -65,6 +67,7 @@ in
 
     environment.systemPackages = with pkgs; [
       wm-lock
+      wm-browser-key
       wm-wallpaper
       wm-workspace
 

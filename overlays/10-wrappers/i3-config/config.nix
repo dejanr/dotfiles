@@ -1,6 +1,7 @@
 {
   kitty,
   useDejliBrowser ? false,
+  mbpBrowserKey ? false,
 }:
 ''
   set $term ghostty +new-window
@@ -70,7 +71,12 @@
   bindsym $mod+h focus left
   bindsym $mod+j focus down
   bindsym $mod+k focus up
+  ${if mbpBrowserKey then ''
+  bindsym $mod+l exec --no-startup-id wm-browser-key l "focus right"
+  bindsym $mod+t exec --no-startup-id wm-browser-key t
+  '' else ''
   bindsym $mod+l focus right
+  ''}
   bindsym $mod+Shift+h move left
   bindsym $mod+Shift+j move down
   bindsym $mod+Shift+k move up
