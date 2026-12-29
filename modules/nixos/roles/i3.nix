@@ -9,6 +9,7 @@ with lib;
 let
   cfg = config.modules.nixos.roles.i3;
   browser = config.home-manager.users.dejanr.modules.home.gui.browser;
+  desktop = config.home-manager.users.dejanr.modules.home.gui.desktop;
   i3Config = pkgs.i3-config.override {
     useDejliBrowser = browser.dejli-browser.enable && !browser.chrome.enable;
   };
@@ -193,7 +194,7 @@ in
             indicators = ~spacer
             font-name = PragmataPro 12
             xft-antialias=true
-            xft-dpi=98
+            xft-dpi=${toString desktop.dpi}
             xft-hintstyle=hintfull
             xft-rgba=none
           '';

@@ -20,6 +20,16 @@ in
 {
   options.modules.home.gui.desktop = {
     enable = mkEnableOption "desktop applications";
+
+    dpi = mkOption {
+      type = types.ints.positive;
+      default = 98;
+      description = ''
+        Xft DPI advertised to X11 clients. Fonts, i3, rofi and Chromium scale
+        from it. Set 192 on a 2x HiDPI panel (pair it with GDK_SCALE=2 and
+        GDK_DPI_SCALE=0.5 for GTK widgets).
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -34,7 +44,7 @@ in
     };
 
     home.file.".Xresources".text = ''
-      Xft.dpi: 98
+      Xft.dpi: ${toString cfg.dpi}
       Xft.antialias: true
       Xft.hinting: true
       Xft.hintstyle: hintfull
