@@ -131,12 +131,6 @@
     };
   };
 
-  modules.ci.attic = {
-    enable = true;
-    hostname = "theory.cat-vimba.ts.net";
-    httpsPort = 8444;
-  };
-
   modules.nixos = {
     roles = {
       hosts.enable = true;
