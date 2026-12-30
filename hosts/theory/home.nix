@@ -30,6 +30,11 @@
     };
   };
 
+  # Theory uses Aurora's Nixpkgs 27.05 while the shared Home Manager and Nixvim
+  # inputs target 26.11.
+  config.home.enableNixpkgsReleaseCheck = false;
+  config.programs.nixvim.version.enableNixpkgsReleaseCheck = false;
+
   # Retina panel: 3456x2234 on 345mm. Run X11 at 2x instead of native 1x.
   config.modules.home.gui.desktop.dpi = 192;
 

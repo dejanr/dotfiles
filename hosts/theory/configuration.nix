@@ -7,23 +7,15 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./boot.nix
-    # Apple Silicon hardware: Aurora kernel (linux-aurora, the only one with
-    # t6050 support), Mesa, firmware handoff, speaker protection, input and
-    # platform tools, pulled from Aurora's binary-cached package set. This is
-    # the decoupled variant for hosts that keep their own nixpkgs, so it does
-    # not apply Aurora's global overlay.
-    inputs.aurora.nixosModules.hardware
     ../../modules/ci/tailnet-caches.nix
   ];
 
-  hardware.bluetooth.settings.General.FastConnectable = true;
+  # Plain Aurora installed machine: the Aurora modules default, image and
+  # installed are imported by the flake. Machine layout and filesystems live in
+  # hardware-configuration.nix, matching the other hosts.
+  aurora.desktop = "minimal";
 
-  # Top row sends F1-F12 normally; Fn+F10/F11/F12 are mute/volume down/volume up.
-  boot.kernelParams = [
-    "console=tty0"
-    "hid_apple.fnmode=2"
-  ];
+  hardware.bluetooth.settings.General.FastConnectable = true;
 
   # sst.dev
   programs.nix-ld.enable = true;
@@ -31,12 +23,6 @@
     bun
   ];
   programs.mosh.enable = true;
-
-  programs._1password.enable = true;
-  programs._1password-gui = {
-    enable = true;
-    polkitPolicyOwners = [ "dejanr" ];
-  };
 
   programs.ssh.extraConfig = ''
     Host dsn-gw
@@ -56,29 +42,12 @@
   '';
 
   services = {
-    flatpak.enable = true;
-
     libinput.touchpad.accelSpeed = "0.45";
 
-    openssh = {
-      openFirewall = false;
-      settings = {
-        AllowUsers = [ "dejanr" ];
-      };
-    };
-
-    caddy = {
-      enable = true;
-      globalConfig = ''
-        http_port 43080
-      '';
-    };
+    openssh.settings.AllowUsers = [ "dejanr" ];
 
     tailscale = {
-      enable = true;
       openFirewall = true;
-      useRoutingFeatures = "both";
-      extraUpFlags = [ "--ssh" ];
       extraSetFlags = [ "--advertise-exit-node" ];
     };
   };

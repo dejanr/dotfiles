@@ -46,9 +46,7 @@
     nixos-apple-silicon.url = "github:tpwrules/nixos-apple-silicon";
     nixos-apple-silicon.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Apple Silicon (Asahi) hardware support for Macs on NixOS. Follows main,
-    # which is ahead of channel-testing; pinning main can require local builds
-    # for packages not yet in Aurora's binary cache.
+    # Apple Silicon (Asahi) hardware support for Macs on NixOS.
     aurora.url = "github:aurora-silicon/nixos-aurora";
 
     stylix = {
@@ -168,10 +166,18 @@
             ) (builtins.attrNames (builtins.readDir path))
           ))
         ) paths;
-      mkSystem =
-        pkgs: system: hostConfig: hostName:
-        pkgs.lib.nixosSystem {
-          modules = [
+      mkHostSystem =
+        {
+          nixosLib,
+          system,
+          hostConfig,
+          hostName,
+          modules ? [ ],
+          extraConfig ? { },
+          overlays,
+        }:
+        nixosLib.nixosSystem {
+          modules = modules ++ [
             {
               nixpkgs.hostPlatform = system;
               networking.hostName = hostName;
@@ -180,7 +186,9 @@
                 "2.amazon.pool.ntp.org"
                 "3.amazon.pool.ntp.org"
               ];
+              nixpkgs.overlays = overlays;
             }
+            extraConfig
             stylix.nixosModules.stylix
             nur.modules.nixos.default
             nix-gaming.nixosModules.pipewireLowLatency
@@ -192,15 +200,6 @@
             (./. + "/hosts/${hostConfig}/configuration.nix")
             home-manager.nixosModules.home-manager
             {
-              nixpkgs.overlays = [
-                nix-gaming.overlays.default
-                (import rust-overlay)
-                nixos-apple-silicon.overlays.apple-silicon-overlay
-                nixos-apple-silicon.overlays.default
-                nur.overlays.default
-                devenv.overlays.default
-              ]
-              ++ overlays;
               home-manager = {
                 useUserPackages = true;
                 useGlobalPkgs = true;
@@ -222,6 +221,48 @@
           specialArgs = {
             inherit inputs importsFrom;
           };
+        };
+
+      mkSystem =
+        pkgs: system: hostConfig: hostName:
+        mkHostSystem {
+          nixosLib = pkgs.lib;
+          inherit system hostConfig hostName;
+          overlays = [
+            nix-gaming.overlays.default
+            (import rust-overlay)
+            nixos-apple-silicon.overlays.apple-silicon-overlay
+            nixos-apple-silicon.overlays.default
+            nur.overlays.default
+            devenv.overlays.default
+          ]
+          ++ overlays;
+        };
+
+      mkAuroraSystem =
+        hostConfig: hostName:
+        mkHostSystem {
+          nixosLib = inputs.aurora.inputs.nixpkgs.lib;
+          system = "aarch64-linux";
+          inherit hostConfig hostName;
+          modules = [
+            inputs.aurora.inputs.apple-silicon.nixosModules.default
+            inputs.aurora.nixosModules.default
+            inputs.aurora.nixosModules.image
+            inputs.aurora.nixosModules.installed
+          ];
+          extraConfig = {
+            nix.registry.nixpkgs.flake = nixpkgs.lib.mkDefault inputs.aurora.inputs.nixpkgs;
+          };
+          overlays = [
+            inputs.aurora.inputs.apple-silicon.overlays.default
+            inputs.aurora.overlays.default
+            nix-gaming.overlays.default
+            (import rust-overlay)
+            nur.overlays.default
+            devenv.overlays.default
+          ]
+          ++ overlays;
         };
 
       mkCiGuest =
@@ -437,7 +478,7 @@
         vm = mkSystem inputs.nixpkgs "x86_64-linux" "vm" "vm";
         zima = mkSystem inputs.nixpkgs "x86_64-linux" "zima" "zima";
         ultra = mkSystem inputs.nixpkgs "aarch64-linux" "ultra" "ultra";
-        theory = mkSystem inputs.nixpkgs "aarch64-linux" "theory" "theory";
+        theory = mkAuroraSystem "theory" "theory";
       };
       darwinConfigurations =
         let

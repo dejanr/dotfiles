@@ -74,9 +74,13 @@ in
     patches = (old.patches or [ ]) ++ [ ./terminal-links/kitty-web-links.patch ];
   });
 
-  mplayer = super.mplayer.override {
-    libdvdnav_4_2_1 = super.libdvdnav;
-  };
+  mplayer =
+    if (super.mplayer.override.__functionArgs or { }) ? libdvdnav_4_2_1 then
+      super.mplayer.override {
+        libdvdnav_4_2_1 = super.libdvdnav;
+      }
+    else
+      super.mplayer;
 
   tmux = super.tmux.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./tmux/mouse-hyperlink-hover.patch ];
