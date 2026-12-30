@@ -11,6 +11,9 @@
   xclip,
   pulseaudio,
   systemd,
+  enableJoyconGamepad ? true,
+  prependConfig ? "",
+  extraConfig ? "",
 }:
 let
   config = import ./config.nix {
@@ -24,6 +27,7 @@ let
       pulseaudio
       systemd
       ;
+    inherit enableJoyconGamepad prependConfig extraConfig;
   };
   execPath = "bin";
   configFile = writeTextFile {

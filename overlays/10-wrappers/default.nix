@@ -14,21 +14,8 @@ self: super:
 
   i3-config = self.callPackage ./i3-config { };
 
-  i3blocks = import ./i3blocks {
-    inherit (self) colors;
-    inherit (super)
-      stdenv
-      makeWrapper
-      writeTextFile
-      writeScript
-      i3blocks
-      xorg
-      libnotify
-      maim
-      xclip
-      pulseaudio
-      systemd
-      ;
+  i3blocks = self.callPackage ./i3blocks {
+    i3blocks = super.i3blocks;
   };
 
   newsboat = import ./newsboat {

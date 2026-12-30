@@ -7,6 +7,9 @@
   xclip,
   pulseaudio,
   systemd,
+  enableJoyconGamepad ? true,
+  prependConfig ? "",
+  extraConfig ? "",
 }:
 let
   bluetooth-headset = writeScript "bluetooth-headset" (import ./scripts/bluetooth-headset.nix { });
@@ -19,6 +22,15 @@ let
       inherit colors libnotify systemd;
     }
   );
+  joyconBlock = ''
+    [seperator]
+
+    [joycon-gamepad]
+    command=${joycon-gamepad}
+    interval=5
+    label= 
+
+  '';
 in
 ''
   full_text=|
@@ -26,6 +38,10 @@ in
   separator=false
   separator_block_width=5
 
+''
++ prependConfig
++ "\n"
++ ''
   [seperator]
 
   [exit-node]
@@ -58,13 +74,7 @@ in
   # label=
   # color=${colors.foreground}
 
-  [seperator]
-
-  [joycon-gamepad]
-  command=${joycon-gamepad}
-  interval=5
-  label= 
-
+  ${if enableJoyconGamepad then joyconBlock else ""}
   [seperator]
 
   [language]
@@ -91,3 +101,4 @@ in
 
   [seperator]
 ''
++ extraConfig

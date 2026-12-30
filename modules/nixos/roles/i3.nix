@@ -14,6 +14,11 @@ let
     useDejliBrowser = browser.dejli-browser.enable && !browser.chrome.enable;
     mbpBrowserKey = cfg.mbpBrowserKey;
   };
+  i3blocks = pkgs.i3blocks.override {
+    enableJoyconGamepad = cfg.enableJoyconGamepad;
+    prependConfig = cfg.i3blocksPrependConfig;
+    extraConfig = cfg.i3blocksExtraConfig;
+  };
   gtk2-theme = import ../../../utils/gtk2Theme.nix {
     theme = {
       package = pkgs.arc-theme;
@@ -31,6 +36,21 @@ in
   options.modules.nixos.roles.i3 = {
     enable = mkEnableOption "i3 window manager system integration";
     mbpBrowserKey = mkEnableOption "using $mod+L to focus the browser address bar instead of focusing right";
+    enableJoyconGamepad = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Show the Joy-Con gamepad block in i3blocks.";
+    };
+    i3blocksPrependConfig = mkOption {
+      type = types.lines;
+      default = "";
+      description = "Additional i3blocks configuration prepended before the shared blocks.";
+    };
+    i3blocksExtraConfig = mkOption {
+      type = types.lines;
+      default = "";
+      description = "Additional i3blocks configuration appended to the shared blocks.";
+    };
   };
 
   config = mkIf cfg.enable {

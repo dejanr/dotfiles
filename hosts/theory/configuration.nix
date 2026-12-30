@@ -3,7 +3,72 @@
   pkgs,
   ...
 }:
+let
+  airpodsDevicePath =
+    "/org/bluez/hci0/dev_" + builtins.replaceStrings [ ":" ] [ "_" ] "EC:E9:D2:2E:33:96";
+  airpodsBlock = pkgs.writeShellScript "i3blocks-airpods" ''
+    #!/usr/bin/env bash
 
+    DEVICE_PATH="${airpodsDevicePath}"
+    BUSCTL="${pkgs.systemd}/bin/busctl"
+    NOTIFY_SEND="${pkgs.libnotify}/bin/notify-send"
+    WPCTL="${pkgs.wireplumber}/bin/wpctl"
+
+    is_connected() {
+      [[ $("$BUSCTL" --system get-property org.bluez "$DEVICE_PATH" org.bluez.Device1 Connected 2>/dev/null) == "b true" ]]
+    }
+
+    set_default_sink() {
+      local sink_id
+      sink_id=$("$WPCTL" status 2>/dev/null | sed -n '/Sinks:/,/Sources:/p' | grep -i 'airpods' | grep -oE '[0-9]+' | head -n1)
+      if [[ -n $sink_id ]]; then
+        "$WPCTL" set-default "$sink_id" >/dev/null 2>&1 || true
+      fi
+    }
+
+    connect_airpods() {
+      local attempt
+      for attempt in 1 2 3; do
+        if "$BUSCTL" --system call org.bluez "$DEVICE_PATH" org.bluez.Device1 Connect >/dev/null 2>&1 && is_connected; then
+          set_default_sink
+          "$NOTIFY_SEND" -a i3blocks "AirPods" "Connected"
+          return
+        fi
+        sleep 1
+      done
+      "$NOTIFY_SEND" -a i3blocks "AirPods" "Could not connect"
+    }
+
+    disconnect_airpods() {
+      "$BUSCTL" --system call org.bluez "$DEVICE_PATH" org.bluez.Device1 Disconnect >/dev/null 2>&1 || true
+      "$NOTIFY_SEND" -a i3blocks "AirPods" "Disconnected"
+    }
+
+    if [[ -v BLOCK_BUTTON ]]; then
+      case $BLOCK_BUTTON in
+        1)
+          if is_connected; then
+            disconnect_airpods
+          else
+            connect_airpods
+          fi
+          ;;
+        3)
+          if is_connected; then
+            disconnect_airpods
+          fi
+          ;;
+      esac
+    fi
+
+    if is_connected; then
+      color='${pkgs.colors.green}'
+    else
+      color='${pkgs.colors.foreground}'
+    fi
+    printf ' airpods\nairpods\n%s\n' "$color"
+  '';
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -139,6 +204,13 @@
       i3 = {
         enable = true;
         mbpBrowserKey = true;
+        enableJoyconGamepad = false;
+        i3blocksPrependConfig = ''
+          [airpods]
+          interval=5
+          command=${airpodsBlock}
+          label= 
+        '';
       };
       desktop = {
         enable = true;
