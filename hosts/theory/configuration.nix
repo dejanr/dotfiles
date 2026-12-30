@@ -89,6 +89,12 @@
     '';
   };
 
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 25;
+  };
+
   networking.firewall = {
     allowedTCPPorts = [ 22000 ];
     allowedUDPPorts = [
