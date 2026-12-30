@@ -60,7 +60,7 @@ let
     theme = "dark";
     lastChangelogVersion = packageJson.version;
     defaultProvider = "cursor";
-    defaultModel = "claude-opus-5-5";
+    defaultModel = "gemini-4-neon";
     defaultThinkingLevel = "high";
     defaultTools = [ "+codemode" ];
     extensions = cfg.extraExtensions;
