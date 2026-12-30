@@ -14,6 +14,15 @@ in
 {
   options.modules.nixos.roles.sunshine = {
     enable = mkEnableOption "Sunshine game streaming host";
+
+    csrfAllowedOrigins = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      description = ''
+        Web UI origins (scheme://host:port) allowed through Sunshine's CSRF
+        protection. https://localhost:47990 is always allowed.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -25,6 +34,9 @@ in
         upnp = "off";
         origin_web_ui_allowed = "lan";
         origin_pin_allowed = "lan";
+        csrf_allowed_origins = concatStringsSep "," (
+          [ "https://localhost:47990" ] ++ cfg.csrfAllowedOrigins
+        );
       };
       applications = {
         env.PATH = "$(PATH):$(HOME)/.local/bin";

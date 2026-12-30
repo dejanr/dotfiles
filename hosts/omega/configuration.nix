@@ -201,7 +201,14 @@
       games.enable = true;
       multimedia.enable = true;
       services.enable = true;
-      sunshine.enable = true;
+      sunshine = {
+        enable = true;
+        csrfAllowedOrigins = [
+          "https://omega.cat-vimba.ts.net:47990"
+          "https://100.76.1.33:47990"
+          "https://omega:47990"
+        ];
+      };
       virtualisation.enable = true;
 
       ci-vm = {
