@@ -14,7 +14,7 @@ let
       procps
       umu-launcher
       util-linux
-      xorg.xrandr
+      xrandr
     ]
   );
 
