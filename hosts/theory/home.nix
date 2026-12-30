@@ -85,7 +85,18 @@
       enable = true;
       sync.enable = true;
     };
-    home.gui.browser.chrome.enable = true;
+    home.gui.browser.chrome = {
+      enable = true;
+      environment.LIBVA_DRIVER_NAME = "aurora";
+      extraFlags = [
+        "--use-gl=angle"
+        "--use-angle=vulkan"
+        "--ignore-gpu-blocklist"
+        "--disable-gpu-driver-bug-workarounds"
+        "--render-node-override=/dev/dri/renderD128"
+        "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,VaapiIgnoreDriverChecks"
+      ];
+    };
     home.gui.moonlight.enable = true;
 
     # apps
