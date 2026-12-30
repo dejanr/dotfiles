@@ -95,7 +95,11 @@
     # cli
     home.cli.direnv.enable = true;
     home.cli.git.enable = true;
-    home.cli.hunk.enable = true;
+    home.cli.hunk = {
+      enable = true;
+      # Trackpad scrolling through tmux feels slow at Hunk's 1-3 row auto step.
+      wheelScrollLines = 6;
+    };
     home.cli.tuicr.enable = true;
     home.cli.jira.enable = true;
     home.cli.jujutsu.enable = true;

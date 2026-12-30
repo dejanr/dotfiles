@@ -41,6 +41,15 @@ in
 
   options.modules.home.cli.hunk = {
     enable = lib.mkEnableOption "Hunk terminal diff viewer";
+
+    wheelScrollLines = lib.mkOption {
+      type = lib.types.either (lib.types.enum [ "auto" ]) (lib.types.ints.between 1 10);
+      default = "auto";
+      description = ''
+        Rows scrolled per vertical wheel event. "auto" uses Hunk's
+        cadence-based acceleration (1-3 rows).
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -55,6 +64,7 @@ in
       settings = {
         theme = lib.mkDefault "stylix";
         mode = lib.mkDefault "unified";
+        wheel_scroll_lines = cfg.wheelScrollLines;
         sidebar = lib.mkDefault false;
         menu_bar = lib.mkDefault false;
         hunk_headers = lib.mkDefault false;
