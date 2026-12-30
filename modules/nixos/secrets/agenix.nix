@@ -31,5 +31,7 @@ in
     lib.mkDefault config.age.secrets.attic_server.path
   );
 
-  systemd.services.atticd.restartTriggers = lib.mkIf managedAttic [ atticSecret ];
+  systemd.services = lib.mkIf managedAttic {
+    atticd.restartTriggers = [ atticSecret ];
+  };
 }
