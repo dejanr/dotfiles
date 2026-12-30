@@ -173,8 +173,7 @@ in
             ${pkgs.xrdb}/bin/xrdb -merge /etc/X11/Xresources &
             ${pkgs.dunst}/bin/dunst &
             ${pkgs.tailscale-systray}/bin/tailscale-systray &
-            ${pkgs.networkmanager_dmenu}/bin/nm-applet &
-            ${pkgs.dunst}/bin/nm-applet &
+            ${pkgs.networkmanagerapplet}/bin/nm-applet &
           '';
         };
       };
