@@ -17,7 +17,8 @@
 
   # Run after the locker exits
   post_lock() {
-      xset -dpms
+      # Restore DPMS timeouts so a killed lock cannot leave a short screen-off delay
+      xset dpms 0 0 0
       killall -SIGUSR2 dunst # resume
       return
   }
@@ -26,6 +27,7 @@
 
   # kill locker if we get killed
   trap 'kill %%' TERM INT
+  trap post_lock EXIT
 
   if [[ -e /dev/fd/''${XSS_SLEEP_LOCK_FD:--1} ]]; then
       # lock fd is open, make sure the locker does not inherit a copy
@@ -44,6 +46,4 @@
   fi
 
   wait # for locker to exit
-
-  post_lock
 ''
