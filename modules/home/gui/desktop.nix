@@ -30,6 +30,28 @@ in
         GDK_DPI_SCALE=0.5 for GTK widgets).
       '';
     };
+
+    cursorTheme = mkOption {
+      type = types.str;
+      default = "Adwaita";
+      description = "Xcursor theme used by X11 and GTK applications.";
+    };
+
+    cursorPackage = mkOption {
+      type = types.package;
+      default = pkgs.adwaita-icon-theme;
+      description = "Package providing the cursor theme named by cursorTheme.";
+    };
+
+    cursorSize = mkOption {
+      type = types.ints.positive;
+      default = cfg.dpi * 24 / 96;
+      defaultText = literalExpression "dpi * 24 / 96";
+      description = ''
+        Cursor size in pixels. X11 cursor sizes are physical pixels and are not
+        scaled by Xft.dpi, so the 24 px default grows with the DPI.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -49,7 +71,26 @@ in
       Xft.hinting: true
       Xft.hintstyle: hintfull
       Xft.rgba: none
+      Xcursor.theme: ${cfg.cursorTheme}
+      Xcursor.size: ${toString cfg.cursorSize}
     '';
+
+    home.file.".icons/default/index.theme".text = ''
+      [Icon Theme]
+      Name=Default
+      Inherits=${cfg.cursorTheme}
+    '';
+
+    home.sessionVariables = {
+      XCURSOR_THEME = lib.mkDefault cfg.cursorTheme;
+      XCURSOR_SIZE = lib.mkDefault (toString cfg.cursorSize);
+    };
+
+    gtk.cursorTheme = {
+      package = cfg.cursorPackage;
+      name = cfg.cursorTheme;
+      size = cfg.cursorSize;
+    };
 
     xdg.configFile."picom/picom.conf".text = ''
       # Mesa 26's GLX/EGL paths black-screen GFX12 (RX 9000) GPUs.

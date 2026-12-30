@@ -35,6 +35,12 @@ in
 
   config = mkIf cfg.enable {
 
+    home-manager.users.dejanr.xdg.configFile."rofi/config.rasi".text = ''
+      configuration {
+        dpi: ${toString desktop.dpi};
+      }
+    '';
+
     xdg.portal = {
       enable = true;
       extraPortals = [
@@ -163,14 +169,18 @@ in
           extraSessionCommands = ''
             export XDG_CURRENT_DESKTOP=i3
 
+            . ${config.home-manager.users.dejanr.home.profileDirectory}/etc/profile.d/hm-session-vars.sh
+
             # Import X11 environment into systemd user session
             ${pkgs.systemd}/bin/systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
             ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
 
+            ${pkgs.xrdb}/bin/xrdb -merge ~/.Xresources
+            ${pkgs.xrdb}/bin/xrdb -merge /etc/X11/Xresources
+            ${pkgs.xsetroot}/bin/xsetroot -xcf ${desktop.cursorPackage}/share/icons/${desktop.cursorTheme}/cursors/left_ptr ${toString desktop.cursorSize}
+
             ${pkgs.dex}/bin/dex --autostart --environment i3 &
             ${pkgs.wm-wallpaper}/bin/wm-wallpaper &
-            ${pkgs.xrdb}/bin/xrdb -merge ~/.Xresources &
-            ${pkgs.xrdb}/bin/xrdb -merge /etc/X11/Xresources &
             ${pkgs.dunst}/bin/dunst &
             ${pkgs.tailscale-systray}/bin/tailscale-systray &
             ${pkgs.networkmanagerapplet}/bin/nm-applet &
