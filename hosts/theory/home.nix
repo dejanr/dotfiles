@@ -7,7 +7,7 @@
   imports = [ ../../modules/home/default.nix ];
 
   config.home.packages = with pkgs; [
-    slack
+    slacky
   ];
 
   config.services.syncthing = {
