@@ -91,9 +91,18 @@ in
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
     path = [ pkgs.flatpak ];
-    serviceConfig.Type = "oneshot";
+    unitConfig = {
+      StartLimitIntervalSec = 300;
+      StartLimitBurst = 12;
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
     script = ''
-      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      flatpak remotes --columns=name | grep -qx flathub ||
+        flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     '';
   };
 
