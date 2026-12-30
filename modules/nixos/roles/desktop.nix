@@ -14,6 +14,12 @@ in
   options.modules.nixos.roles.desktop = {
     enable = mkEnableOption "desktop system integration";
 
+    openscad.enable = mkOption {
+      type = types.bool;
+      default = true;
+      description = "Install OpenSCAD as part of the desktop role";
+    };
+
     fontconfig = {
       hinting = {
         enable = mkOption {
@@ -85,22 +91,24 @@ in
       };
     };
 
-    environment.systemPackages = with pkgs; [
-      gnupg
-      keychain
-      libnotify
-      polkit
-      samba
-      xdg-utils
-      xmodmap
-      google-chrome
-      openscad-unstable
+    environment.systemPackages =
+      with pkgs;
+      [
+        gnupg
+        keychain
+        libnotify
+        polkit
+        samba
+        xdg-utils
+        xmodmap
+        google-chrome
 
-      # dejli
-      dejli-audio
-      dejli-gif
-      dejli-screenshot
-    ];
+        # dejli
+        dejli-audio
+        dejli-gif
+        dejli-screenshot
+      ]
+      ++ optionals cfg.openscad.enable [ openscad-unstable ];
 
     services.blueman.enable = true;
   };

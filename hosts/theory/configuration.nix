@@ -140,7 +140,10 @@
         enable = true;
         mbpBrowserKey = true;
       };
-      desktop.enable = true;
+      desktop = {
+        enable = true;
+        openscad.enable = false;
+      };
       games.enable = true;
       multimedia.enable = true;
       services.enable = true;

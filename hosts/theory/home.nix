@@ -77,6 +77,9 @@
       };
     };
     home.gui.desktop.enable = true;
+    # Blender pulls in OpenUSD/Blender C++ builds; keep the desktop role but
+    # skip these large applications on this host.
+    home.gui.blender.enable = false;
     home.gui.audio-transcribe-subtitles.enable = true;
     home.gui.music = {
       enable = true;
