@@ -4,6 +4,7 @@ let
   frameworkHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1kEkLAbGZb9u9IiXpV/q92dRnmW3xm8Ysn0QdHp++D root@framework";
 
   omegaHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF6ET1MKGrF6AQIJbwWui9N7jbUAuBkfCvqyiiCrBN88";
+  theoryHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGPJLlAipoTli01IW2y40NIO9sVDlIISux1KsgDqAWOD root@theory";
 
   userKeys = [
     agenixKey
@@ -41,5 +42,5 @@ in
   ];
 
   "caddy_local_root_key.age".publicKeys = caddyKeys;
-  "work_hosts.age".publicKeys = caddyKeys;
+  "work_hosts.age".publicKeys = caddyKeys ++ [ theoryHostKey ];
 }
