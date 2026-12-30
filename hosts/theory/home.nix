@@ -35,16 +35,10 @@
   config.home.enableNixpkgsReleaseCheck = false;
   config.programs.nixvim.version.enableNixpkgsReleaseCheck = false;
 
-  # Retina panel: 3456x2234 on 345mm. Run X11 at 2x instead of native 1x.
+  # Retina panel: 3456x2234 on 345mm. X11 apps scale from Xft.dpi=192 while
+  # GTK toolkits get 96 dpi with a 2x window scale factor from xsettingsd.
   config.modules.home.gui.desktop.dpi = 192;
-
-  # GTK widgets follow GDK_SCALE; GDK_DPI_SCALE cancels the Xft.dpi font
-  # doubling so text is not scaled twice.
-  config.home.sessionVariables = {
-    GDK_SCALE = "2";
-    GDK_DPI_SCALE = "0.5";
-    XCURSOR_SIZE = "48";
-  };
+  config.modules.home.gui.desktop.scale = 2;
 
   # Both terminals convert points with Xft.dpi=192, so 12pt gives the usual
   # 32 px em (3.5 mm line height on this panel).
@@ -75,6 +69,9 @@
         name = "1Password";
         exec = "1password --silent";
       };
+      # services.picom runs the compositor as a systemd user unit; mask the
+      # package's XDG autostart entry so dex cannot start a second one.
+      disabledAutostartEntries = [ "picom.desktop" ];
     };
     home.gui.desktop.enable = true;
     # Blender pulls in OpenUSD/Blender C++ builds; keep the desktop role but
@@ -91,8 +88,6 @@
       extraFlags = [
         "--use-gl=angle"
         "--use-angle=vulkan"
-        "--ignore-gpu-blocklist"
-        "--disable-gpu-driver-bug-workarounds"
         "--render-node-override=/dev/dri/renderD128"
         "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,VaapiIgnoreDriverChecks"
       ];

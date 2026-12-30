@@ -178,6 +178,7 @@ in
             ${pkgs.xrdb}/bin/xrdb -merge ~/.Xresources
             ${pkgs.xrdb}/bin/xrdb -merge /etc/X11/Xresources
             ${pkgs.xsetroot}/bin/xsetroot -xcf ${desktop.cursorPackage}/share/icons/${desktop.cursorTheme}/cursors/left_ptr ${toString desktop.cursorSize}
+            ${pkgs.xsettingsd}/bin/xsettingsd &
 
             ${pkgs.dex}/bin/dex --autostart --environment i3 &
             ${pkgs.wm-wallpaper}/bin/wm-wallpaper &

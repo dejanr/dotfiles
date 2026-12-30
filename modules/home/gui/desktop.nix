@@ -26,8 +26,18 @@ in
       default = 98;
       description = ''
         Xft DPI advertised to X11 clients. Fonts, i3, rofi and Chromium scale
-        from it. Set 192 on a 2x HiDPI panel (pair it with GDK_SCALE=2 and
-        GDK_DPI_SCALE=0.5 for GTK widgets).
+        from it. Set 192 on a 2x HiDPI panel and pair it with scale = 2 so GTK
+        toolkits scale widgets without doubling font size.
+      '';
+    };
+
+    scale = mkOption {
+      type = types.ints.positive;
+      default = 1;
+      description = ''
+        GTK window scale factor advertised through XSETTINGS. Set it to the
+        HiDPI factor (for example 2 with dpi = 192) so GTK, Chromium and
+        Electron apps do not apply the scaling twice.
       '';
     };
 
@@ -95,6 +105,16 @@ in
     xdg.configFile."picom/picom.conf".text = ''
       # Mesa 26's GLX/EGL paths black-screen GFX12 (RX 9000) GPUs.
       backend = "xrender";
+    '';
+
+    # Keep GTK's font DPI at the unscaled value and let the window scale factor
+    # do the doubling. Xft.dpi in .Xresources still covers non-GTK X11 apps.
+    xdg.configFile."xsettingsd/xsettingsd.conf".text = ''
+      Gdk/WindowScalingFactor ${toString cfg.scale}
+      Gdk/UnscaledDPI ${toString (builtins.div (cfg.dpi * 1024) cfg.scale)}
+      Xft/DPI ${toString (builtins.div (cfg.dpi * 1024) cfg.scale)}
+      Gtk/CursorThemeName "${cfg.cursorTheme}"
+      Gtk/CursorThemeSize ${toString cfg.cursorSize}
     '';
 
     home.packages = with pkgs; [
