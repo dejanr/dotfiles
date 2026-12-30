@@ -94,6 +94,10 @@ async function startChrome() {
     ]);
   }
 
+  const gdkScale = process.env.GDK_SCALE;
+  const scaleArgs =
+    gdkScale && Number(gdkScale) > 1 ? [`--force-device-scale-factor=${gdkScale}`] : [];
+
   const browser = spawn(
     chromePath,
     [
@@ -105,6 +109,7 @@ async function startChrome() {
       "--no-first-run",
       "--no-default-browser-check",
       "--disable-features=ProfilePicker",
+      ...scaleArgs,
     ],
     { detached: true, stdio: "ignore" },
   );

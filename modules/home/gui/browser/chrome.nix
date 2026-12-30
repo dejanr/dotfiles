@@ -10,11 +10,17 @@ let
   launcher =
     profile:
     pkgs.writeShellScriptBin "chrome-${lib.toLower profile}" ''
+      scale_args=()
+      case "''${GDK_SCALE:-}" in
+        ""|0|1) ;;
+        *) scale_args=("--force-device-scale-factor=$GDK_SCALE") ;;
+      esac
       exec ${lib.getExe cfg.package} \
         --user-data-dir="''${XDG_DATA_HOME:-$HOME/.local/share}/chrome-profiles/${profile}" \
         --class=chrome-${lib.toLower profile} \
         --no-first-run \
         --no-default-browser-check \
+        "''${scale_args[@]}" \
         "$@"
     '';
   personal = launcher "Personal";
