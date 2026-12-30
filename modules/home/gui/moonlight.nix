@@ -10,6 +10,7 @@ let
   cfg = config.modules.home.gui.moonlight;
 
   moonlight = "${pkgs.moonlight-qt}/bin/moonlight";
+  mouseModeArg = if cfg.absoluteMouse then "--absolute-mouse" else "--no-absolute-mouse";
   lanProfileArgs = [
     "--resolution"
     cfg.resolution
@@ -19,6 +20,7 @@ let
     (toString cfg.bitrate)
     "--display-mode"
     "fullscreen"
+    mouseModeArg
   ];
   uhdProfileArgs = [
     "--4K"
@@ -28,6 +30,7 @@ let
     (toString cfg.bitrate4k)
     "--display-mode"
     "fullscreen"
+    mouseModeArg
   ];
 
   mkPair = pkgs.writeShellScriptBin "moonlight-${cfg.slug}-pair" ''
@@ -79,6 +82,16 @@ in
       type = types.ints.positive;
       default = 120;
       description = "Stream frame rate.";
+    };
+
+    absoluteMouse = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Use Moonlight's remote-desktop absolute mouse mode. This maps the
+        pointer 1:1 instead of forwarding relative movement through the host's
+        pointer acceleration, which feels far too fast for desktop streams.
+      '';
     };
 
     bitrate = mkOption {
