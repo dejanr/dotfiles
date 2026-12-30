@@ -86,6 +86,7 @@
       sync.enable = true;
     };
     home.gui.browser.chrome.enable = true;
+    home.gui.moonlight.enable = true;
 
     # apps
     apps.kitty.enable = true;
