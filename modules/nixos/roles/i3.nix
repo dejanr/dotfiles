@@ -67,6 +67,8 @@ in
       }
     '';
 
+
+
     xdg.portal = {
       enable = true;
       extraPortals = [
@@ -99,6 +101,7 @@ in
 
     environment.systemPackages = with pkgs; [
       wm-lock
+      xss-lock
       wm-browser-key
       wm-wallpaper
       wm-workspace
@@ -208,6 +211,8 @@ in
 
             ${pkgs.dex}/bin/dex --autostart --environment i3 &
             ${pkgs.wm-wallpaper}/bin/wm-wallpaper &
+            # Lock on lid-close/suspend before sleep via logind PrepareForSleep.
+            ${pkgs.xss-lock}/bin/xss-lock -l ${pkgs.wm-lock}/bin/wm-lock &
             ${pkgs.dunst}/bin/dunst &
             ${pkgs.tailscale-systray}/bin/tailscale-systray &
             ${pkgs.networkmanagerapplet}/bin/nm-applet &

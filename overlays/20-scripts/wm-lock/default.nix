@@ -3,7 +3,9 @@
 with pkgs;
 let
   name = "wm-lock";
-  source = import ./script.nix { i3lock-color = pkgs.i3lock-color; };
+  source = import ./script.nix {
+    inherit (pkgs) i3lock-color procps xset;
+  };
 in
 stdenv.mkDerivation {
   name = name;

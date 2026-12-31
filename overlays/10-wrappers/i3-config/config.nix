@@ -99,7 +99,7 @@
   bindsym $mod+Escape mode "$mode_system"
   set $mode_system System:  (l)ock   log(o)ut   (s)uspend   (r)eboot   (p)oweroff
   mode "$mode_system" {
-      bindsym l exec wm-lock, mode "default"
+      bindsym l exec loginctl lock-session, mode "default"
       bindsym o exec i3-msg exit, mode "default"
       bindsym s exec systemctl suspend, mode "default"
       bindsym r exec systemctl reboot, mode "default"

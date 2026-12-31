@@ -1,7 +1,7 @@
-{ i3lock-color }:
+{ i3lock-color, procps, xset }:
 ''
   # Command to start the locker (should not fork)
-  locker="${i3lock-color}/bin/i3lock --color=000000 --blur=5"
+  locker="${i3lock-color}/bin/i3lock --nofork --color=000000 --blur=5"
 
   # Delay in seconds. Note that by default systemd-logind allows a maximum sleep
   # delay of 5 seconds.
@@ -10,16 +10,16 @@
   # Run before starting the locker
   pre_lock() {
       #mpc pause
-      xset dpms 0 0 10
-      killall -SIGUSR1 dunst # pause dunst
+      ${xset}/bin/xset dpms 0 0 10
+      ${procps}/bin/pkill -SIGUSR1 dunst || true # pause dunst
       return
   }
 
   # Run after the locker exits
   post_lock() {
       # Restore DPMS timeouts so a killed lock cannot leave a short screen-off delay
-      xset dpms 0 0 0
-      killall -SIGUSR2 dunst # resume
+      ${xset}/bin/xset dpms 0 0 0
+      ${procps}/bin/pkill -SIGUSR2 dunst || true # resume
       return
   }
 
