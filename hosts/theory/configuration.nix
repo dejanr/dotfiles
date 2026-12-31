@@ -160,6 +160,11 @@ in
     memoryPercent = 25;
   };
 
+  systemd.tmpfiles.rules = [
+    "d /var/lib/aurora-stub 0755 root root - -"
+    "f /var/lib/aurora-stub/offer-deferred 0644 root root - forever"
+  ];
+
   networking.firewall = {
     allowedTCPPorts = [ 22000 ];
     allowedUDPPorts = [
