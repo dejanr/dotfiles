@@ -12,6 +12,7 @@
   pulseaudio,
   systemd,
   enableJoyconGamepad ? true,
+  enableBattery ? false,
   prependConfig ? "",
   extraConfig ? "",
 }:
@@ -27,7 +28,7 @@ let
       pulseaudio
       systemd
       ;
-    inherit enableJoyconGamepad prependConfig extraConfig;
+    inherit enableJoyconGamepad enableBattery prependConfig extraConfig;
   };
   execPath = "bin";
   configFile = writeTextFile {

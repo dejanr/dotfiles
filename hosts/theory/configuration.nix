@@ -205,6 +205,7 @@ in
         enable = true;
         mbpBrowserKey = true;
         enableJoyconGamepad = false;
+        enableBattery = true;
         i3blocksPrependConfig = ''
           [airpods]
           interval=5

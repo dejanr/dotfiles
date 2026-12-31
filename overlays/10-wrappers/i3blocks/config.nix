@@ -8,6 +8,7 @@
   pulseaudio,
   systemd,
   enableJoyconGamepad ? true,
+  enableBattery ? false,
   prependConfig ? "",
   extraConfig ? "",
 }:
@@ -22,6 +23,15 @@ let
       inherit colors libnotify systemd;
     }
   );
+  battery = writeScript "battery" (import ./scripts/battery.nix { inherit colors; });
+  batteryBlock = ''
+    [battery]
+    interval=30
+    command=${battery}
+
+    [seperator]
+
+  '';
   joyconBlock = ''
     [seperator]
 
@@ -85,6 +95,7 @@ in
 
   [seperator]
 
+  ${if enableBattery then batteryBlock else ""}
   [date]
   command=echo " `date +'%A ◦ %d %B ◦ %Y'`"
   interval=1

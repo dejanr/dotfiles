@@ -111,6 +111,10 @@ in
       # Python packages
       python312Packages.huggingface-hub
 
+      # Android tools
+      android-tools
+      scrcpy
+
       # Blood language
       blood
 

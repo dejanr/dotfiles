@@ -87,9 +87,9 @@
       environment.LIBVA_DRIVER_NAME = "aurora";
       extraFlags = [
         "--use-gl=angle"
-        "--use-angle=vulkan"
+        "--use-angle=gl"
         "--render-node-override=/dev/dri/renderD128"
-        "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,VaapiIgnoreDriverChecks"
+        "--enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,VaapiIgnoreDriverChecks"
       ];
     };
     home.gui.moonlight.enable = true;

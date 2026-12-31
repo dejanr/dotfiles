@@ -1,22 +1,39 @@
-{ }:
+{ colors }:
 ''
   #!/usr/bin/env bash
 
-  BATTERY_STATE=$(battery | grep -wo "Full\|Charging\|Discharging")
-  BATTERY_POWER=$(battery | grep -o "[0-9]\+")
+  for supply in /sys/class/power_supply/*; do
+    [ -r "$supply/type" ] || continue
+    [ "$(cat "$supply/type" 2>/dev/null)" = "Battery" ] || continue
+    capacity=$(cat "$supply/capacity" 2>/dev/null) || continue
+    status=$(cat "$supply/status" 2>/dev/null)
+    break
+  done
 
-  URGENT_VALUE=10
-
-  if [[ $BATTERY_STATE = "Charging" ]]; then
-    echo "''${BATTERY_POWER}%+"
-    echo ""
-  elif [[ $BATTERY_STATE = "Discharging" ]]; then
-    echo "''${BATTERY_POWER}%-"
-    echo ""
-  elif [[ $BATTERY_STATE = "" ]]; then
-    echo ""
-  else
-    echo "''${BATTERY_POWER}%"
-    echo ""
+  if [ -z "''${capacity:-}" ]; then
+    exit 0
   fi
+
+  if [ "$capacity" -ge 90 ]; then
+    icon=""
+  elif [ "$capacity" -ge 65 ]; then
+    icon=""
+  elif [ "$capacity" -ge 40 ]; then
+    icon=""
+  elif [ "$capacity" -ge 15 ]; then
+    icon=""
+  else
+    icon=""
+  fi
+
+  color="${colors.foreground}"
+  if [ "$status" = "Charging" ]; then
+    color="${colors.green}"
+  elif [ "$status" = "Discharging" ] && [ "$capacity" -le 10 ]; then
+    color="${colors.red}"
+  fi
+
+  printf ' %s %s%%\n' "$icon" "$capacity"
+  printf ' %s%%\n' "$capacity"
+  printf '%s\n' "$color"
 ''

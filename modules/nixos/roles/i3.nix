@@ -16,6 +16,7 @@ let
   };
   i3blocks = pkgs.i3blocks.override {
     enableJoyconGamepad = cfg.enableJoyconGamepad;
+    enableBattery = cfg.enableBattery;
     prependConfig = cfg.i3blocksPrependConfig;
     extraConfig = cfg.i3blocksExtraConfig;
   };
@@ -40,6 +41,11 @@ in
       type = types.bool;
       default = true;
       description = "Show the Joy-Con gamepad block in i3blocks.";
+    };
+    enableBattery = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Show the battery block before the date in i3blocks.";
     };
     i3blocksPrependConfig = mkOption {
       type = types.lines;
