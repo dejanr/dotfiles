@@ -111,6 +111,9 @@ in
       # Python packages
       python312Packages.huggingface-hub
 
+      # Blood language
+      blood
+
       # Development utilities
       ctags
       exercism

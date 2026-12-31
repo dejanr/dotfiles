@@ -121,6 +121,7 @@ in
   };
 
   beads = super.callPackage ./beads { };
+  blood = super.callPackage ./blood.nix { };
   figma-bridge = super.callPackage ./figma-bridge { };
   pulumi = super.callPackage ./pulumi { };
   opencode = super.callPackage ./opencode { };
